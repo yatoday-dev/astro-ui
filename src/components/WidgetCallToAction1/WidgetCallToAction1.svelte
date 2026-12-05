@@ -28,20 +28,22 @@
   bind:ref
   {...restProps}
 >
-  <div class="@lg:flex gap-12">
-    <Headline
-      {title}
-      {subtitle}
-      {tagline}
-      classes={{
-        container: 'mb-0 md:mb-0 text-left',
-        title: 'text-2xl md:text-4xl font-bold tracking-tighter mb-4 font-heading',
-        subtitle: 'text-sm md:text-xl',
-        ...((classes?.headline || {}) as Record<string, string>),
-      }}
-    />
+  <div class="flex flex-col gap-6 @3xl:flex-row @3xl:items-center @3xl:gap-12">
+    <div class="min-w-0 @3xl:flex-1">
+      <Headline
+        {title}
+        {subtitle}
+        {tagline}
+        classes={{
+          container: 'mb-0 md:mb-0 text-left',
+          title: 'text-2xl md:text-4xl font-bold tracking-tighter mb-4 font-heading',
+          subtitle: 'text-sm md:text-xl',
+          ...((classes?.headline || {}) as Record<string, string>),
+        }}
+      />
+    </div>
     {#if actions}
-      <div class="m-auto flex flex-nowrap flex-col md:flex-row md:justify-start gap-4 mt-6">
+      <div class="flex flex-col gap-4 @sm:flex-row @sm:flex-wrap @3xl:shrink-0 @3xl:flex-col @3xl:flex-nowrap">
         {#if Array.isArray(actions)}
           {#each actions as action}
             <div class="flex w-auto">
