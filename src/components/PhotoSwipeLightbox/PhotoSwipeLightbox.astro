@@ -1,0 +1,83 @@
+---
+/**
+ * Opens photos full size in a PhotoSwipe lightbox. Renders nothing itself:
+ * place it once anywhere on a page, and every element marked `data-photoswipe`
+ * becomes a gallery of its `a[data-pswp-width]` links (each link's `href` is
+ * the full-size image, `data-pswp-width`/`data-pswp-height` its size). A link
+ * with `data-pswp-caption` shows that text under the photo, and the photo is
+ * fitted above it so the caption never covers it.
+ *
+ * WidgetSwiperPhotoSlider includes it; a site's own grid of photos uses it the
+ * same way, so every lightbox on a site looks and loads alike.
+ */
+import type { PhotoSwipeLightboxProps as Props } from './types';
+---
+
+<script>
+  import PhotoSwipeLightbox from 'photoswipe/lightbox';
+  import photoSwipeStylesheet from 'photoswipe/style.css?url';
+
+  /**
+   * Adds PhotoSwipe's stylesheet to the page, once, and resolves when it has loaded.
+   *
+   * It is linked here, when a lightbox opens, and never imported as CSS: Astro
+   * attaches the CSS a component script imports (statically or dynamically) to
+   * every page whose module graph reaches the component, and
+   * `@yatoday/astro-ui/astro` re-exports every component, so an import put these
+   * ~4.5 KB on every page of a site, with a photo lightbox or not.
+   */
+  function loadPhotoSwipeStylesheet(): Promise<void> {
+    if (document.querySelector(`link[href="${photoSwipeStylesheet}"]`)) {
+      return Promise.resolve();
+    }
+
+    return new Promise((resolve) => {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = photoSwipeStylesheet;
+      link.addEventListener('load', () => resolve(), { once: true });
+      link.addEventListener('error', () => resolve(), { once: true });
+      document.head.append(link);
+    });
+  }
+
+  const captionOf = (element: HTMLElement | undefined) => element?.dataset.pswpCaption?.trim() ?? '';
+
+  const lightbox = new PhotoSwipeLightbox({
+    gallery: '[data-photoswipe]',
+    children: 'a[data-pswp-width]',
+    pswpModule: () =>
+      Promise.all([import('photoswipe'), loadPhotoSwipeStylesheet()]).then(([photoSwipe]) => photoSwipe),
+    // A captioned photo is fitted above the caption's band instead of under it
+    paddingFn: (viewportSize, itemData) =>
+      captionOf(itemData.element)
+        ? { top: 16, right: 0, left: 0, bottom: viewportSize.x < 640 ? 128 : 96 }
+        : { top: 0, right: 0, bottom: 0, left: 0 },
+  });
+
+  lightbox.on('uiRegister', () => {
+    lightbox.pswp?.ui?.registerElement({
+      name: 'caption',
+      order: 9,
+      isButton: false,
+      // On the dialog root, not the swipe wrapper, so the text stays selectable
+      appendTo: 'root',
+      onInit: (el, pswp) => {
+        // Its own dark backing: the dialog's backdrop is translucent, and the
+        // page showing through it would otherwise run behind the text
+        el.style.cssText =
+          'position:absolute;left:50%;bottom:16px;transform:translateX(-50%);' +
+          'width:max-content;max-width:min(720px, calc(100% - 32px));max-height:112px;overflow:auto;' +
+          'padding:6px 12px;border-radius:6px;background:rgba(0,0,0,.65);' +
+          'color:#fff;font-size:15px;line-height:1.45;text-align:center;';
+        pswp.on('change', () => {
+          const caption = captionOf(pswp.currSlide?.data.element);
+          el.textContent = caption;
+          el.hidden = !caption;
+        });
+      },
+    });
+  });
+
+  lightbox.init();
+</script>

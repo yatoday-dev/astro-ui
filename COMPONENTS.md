@@ -587,6 +587,31 @@ Card slider widget with Swiper.
 
 ---
 
+#### PhotoSwipeLightbox
+Opens photos full size in a PhotoSwipe lightbox; renders nothing itself. Put it
+once on a page: every element marked `data-photoswipe` becomes a gallery of its
+`a[data-pswp-width]` links (`href` the full-size image, `data-pswp-width` and
+`data-pswp-height` its size). `data-pswp-caption` on a link shows that text under
+the photo. PhotoSwipe's CSS is loaded when a lightbox first opens.
+WidgetSwiperPhotoSlider includes it; use it for a site's own photo grid.
+
+```astro
+---
+import { getImage } from 'astro:assets';
+import { Image, PhotoSwipeLightbox } from '@yatoday/astro-ui/astro';
+const full = await getImage({ src: photo, width: photo.width, format: 'webp' });
+---
+<div data-photoswipe>
+  <a href={full.src} data-pswp-width={full.attributes.width} data-pswp-height={full.attributes.height}
+     data-pswp-caption="Bathroom ceiling replaced after a leak">
+    <Image src={photo} alt="…" />
+  </a>
+</div>
+<PhotoSwipeLightbox />
+```
+
+---
+
 #### WidgetSwiperPhotoSlider
 Photo slider widget with a PhotoSwipe lightbox.
 
@@ -617,6 +642,9 @@ import ceiling from '~/assets/images/projects/ceiling.jpg';
   ]}
 />
 ```
+
+A list item may also carry a `caption`: text shown under the photo when it is
+open full size in the lightbox (see PhotoSwipeLightbox).
 
 > **⚠️ Dev-server gotcha — add `photoswipe` to `optimizeDeps.include`.**
 > This widget loads the lightbox core via a lazy `() => import('photoswipe')`

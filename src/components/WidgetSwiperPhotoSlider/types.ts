@@ -9,6 +9,8 @@ import type { ImageMetadata } from 'astro';
 export type WidgetSwiperPhotoSlide = {
   src: ImageMetadata;
   alt: string;
+  /** Text shown under the photo when it is open full size, e.g. what the job was */
+  caption?: string;
 };
 
 /**
