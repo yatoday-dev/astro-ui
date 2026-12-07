@@ -598,6 +598,26 @@ Photo slider widget with a PhotoSwipe lightbox.
 />
 ```
 
+The slides are every image in `src/assets/images/<imagesFolder>/`, in filename
+order (alt text per file via `alts`, keyed by filename). To set the order in
+code instead, pass `images`, a list of `{ src, alt }` with `src` an imported
+image: the slides are shown in the list's order, so files can keep stable names
+and a new photo goes first by going first in the list, with no renaming.
+
+```astro
+---
+import heater from '~/assets/images/projects/heater.jpg';
+import ceiling from '~/assets/images/projects/ceiling.jpg';
+---
+<WidgetSwiperPhotoSlider
+  title="Recent works"
+  images={[
+    { src: heater, alt: 'Wall heater fitted in a bathroom' },
+    { src: ceiling, alt: 'Bathroom ceiling replaced after a leak' },
+  ]}
+/>
+```
+
 > **⚠️ Dev-server gotcha — add `photoswipe` to `optimizeDeps.include`.**
 > This widget loads the lightbox core via a lazy `() => import('photoswipe')`
 > that only fires on the first thumbnail click. Vite's boot-time dep scan never

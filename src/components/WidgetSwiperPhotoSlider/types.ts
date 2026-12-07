@@ -3,14 +3,40 @@ import type { HeadlineProps } from '../Headline/types';
 import type { SwiperSliderProps } from '../SwiperSlider/types';
 import type { ToAction, Image } from '../../types';
 import type { Snippet } from 'svelte';
+import type { ImageMetadata } from 'astro';
+
+/** One slide of a slider given its photos as a list (`images`). */
+export type WidgetSwiperPhotoSlide = {
+  src: ImageMetadata;
+  alt: string;
+};
+
+/**
+ * Where the slides come from: every image in a folder, in filename order, or a
+ * list, in the list's order. A list lets a site keep its files under stable
+ * names and set the order in code, so a new photo going first does not mean
+ * renaming every file after it.
+ */
+type WidgetSwiperPhotoSliderSource =
+  | {
+      /** Folder under `src/assets/images/`; its images are the slides, in filename order. */
+      imagesFolder: string;
+      alt?: string;
+      /** Per-image alt text, keyed by filename with or without extension (e.g. `project-01` or `project-01.jpg`). Takes priority over `alt`. */
+      alts?: Record<string, string>;
+      images?: never;
+    }
+  | {
+      /** The slides, in this order, each with its own alt text. */
+      images: WidgetSwiperPhotoSlide[];
+      imagesFolder?: never;
+      alt?: never;
+      alts?: never;
+    };
 
 export type WidgetSwiperPhotoSliderProps = {
   isAfterContent?: boolean;
   withNavigation?: boolean;
-  imagesFolder: string;
-  alt?: string;
-  /** Per-image alt text, keyed by filename with or without extension (e.g. `project-01` or `project-01.jpg`). Takes priority over `alt`. */
-  alts?: Record<string, string>;
   classes?: {
     container?: string;
     headline?: Record<string, string>;
@@ -21,7 +47,8 @@ export type WidgetSwiperPhotoSliderProps = {
   callToAction?: ToAction;
   asHeader?: HeadlineProps['as'];
   asSubtitle?: HeadlineProps['asSubtitle'];
-} & WidgetWrapperProps &
+} & WidgetSwiperPhotoSliderSource &
+  WidgetWrapperProps &
   Omit<HeadlineProps, 'classes' | 'as' | 'asSubtitle'> &
   /* Everything not consumed here is spread onto the inner SwiperSlider */
   Omit<SwiperSliderProps, 'id' | 'withNavigation' | 'classes'>;
