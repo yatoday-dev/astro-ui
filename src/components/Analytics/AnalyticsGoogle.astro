@@ -81,27 +81,15 @@ const attrs = partytown ? { type: 'text/partytown' } : {};
       console.log('[AnalyticsGoogle] GA4 loaded after consent:', id);
     }
 
-    // Check if consent was already given
-    function checkExistingConsent() {
-      try {
-        const data = localStorage.getItem('cookie_consent_status');
-        if (data) {
-          const consent = JSON.parse(data);
-          return consent.status === 'accepted';
-        }
-      } catch {
-        // Ignore malformed or inaccessible consent data
-      }
-      return false;
-    }
+    // CookieConsent is the only reader of the stored decision. It announces an
+    // accepted analytics purpose on every page load as well as on a live
+    // choice, which covers this loader when it is placed before the banner.
+    window.addEventListener('cookie-consent-analytics-enabled', loadGoogleAnalytics);
 
-    // If consent already given, load immediately
-    if (checkExistingConsent()) {
+    // Placed after the banner, the announcement has already gone out: ask it.
+    if (window.CookieConsent && window.CookieConsent.has('analytics')) {
       loadGoogleAnalytics();
     }
-
-    // Listen for consent event
-    window.addEventListener('cookie-consent-analytics-enabled', loadGoogleAnalytics);
   })();
   </script>
 )}

@@ -69,6 +69,19 @@ export type CookieConsentProps = {
   allowText?: string;
 
   /**
+   * Text for the button that opens the per-purpose choice. Shown only when the
+   * site declares more than one purpose.
+   * @default "Customize"
+   */
+  settingsText?: string;
+
+  /**
+   * Text for the button that saves the per-purpose choice.
+   * @default "Save selection"
+   */
+  saveText?: string;
+
+  /**
    * Cookie name to store consent ID
    * @default "cookie_consent_id"
    */
@@ -87,7 +100,10 @@ export type CookieConsentProps = {
   position?: 'bottom' | 'top' | 'center';
 
   /**
-   * Version of the consent text (for audit trail)
+   * Version of the consent text. It is stored with every decision, locally and
+   * in the consent API's audit trail, and a decision counts only for the
+   * version it was given under: bump it whenever the purposes or the cookie
+   * policy materially change, and every visitor is asked again.
    * @default "1.0"
    */
   consentVersion?: string;
@@ -122,11 +138,23 @@ export type CookieConsentProps = {
    * A single non-essential purpose is what makes a two-button
    * accept-all / reject-all banner sufficient under the AEPD cookie guide.
    * Declaring more than one purpose means the banner owes the visitor a
-   * per-purpose choice, which this component does not yet offer.
+   * per-purpose choice, so a third button then opens one unticked box per
+   * purpose (`settingsText`, `saveText`, `purposeLabels`).
+   *
+   * Changing the purposes changes what the visitor is asked, so bump
+   * `consentVersion` in the same change: every earlier decision then stops
+   * counting and the visitor is asked again.
    *
    * @default ["analytics"]
    */
   purposes?: ConsentPurpose[];
+
+  /**
+   * Name and one-line explanation of each purpose, as shown in the per-purpose
+   * choice. Purposes left out keep the English defaults.
+   * @example { advertising: { title: "Publicidad", description: "Mide el resultado de nuestros anuncios." } }
+   */
+  purposeLabels?: Partial<Record<ConsentPurpose, { title?: string; description?: string }>>;
 
   /**
    * CSS classes for customization
@@ -139,6 +167,10 @@ export type CookieConsentProps = {
     actions?: string;
     denyButton?: string;
     allowButton?: string;
+    settingsButton?: string;
+    saveButton?: string;
+    /** The list of purposes inside the per-purpose choice */
+    purposes?: string;
   };
 
   /**

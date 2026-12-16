@@ -170,6 +170,10 @@ GDPR/cookie consent banner with Google Consent Mode v2 support.
 | `cookieName` | `string` | - | Cookie name for consent |
 | `cookieExpireDays` | `number` | - | Cookie expiration |
 | `googleAnalyticsId` | `string` | - | GA ID for consent mode |
+| `purposes` | `('analytics'` \| `'advertising')[]` | `['analytics']` | Purposes asked for; several purposes add a per-purpose choice |
+| `purposeLabels` | `object` | English texts | `{ title, description }` per purpose for that choice |
+| `settingsText` | `string` | `'Customize'` | Button that opens the per-purpose choice |
+| `saveText` | `string` | `'Save selection'` | Button that saves the per-purpose choice |
 
 ---
 

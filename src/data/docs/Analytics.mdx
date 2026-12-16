@@ -52,8 +52,9 @@ import { AnalyticsGoogle, CookieConsent } from '@yatoday/astro-ui/astro';
 
 When `requireConsent` is enabled:
 - Analytics script does NOT load on page load
-- Waits for `cookie-consent-analytics-enabled` event (fired when user clicks "Allow all")
-- If user already accepted (cookie exists), loads immediately on page load
+- Waits for the `cookie-consent-analytics-enabled` event, which `CookieConsent` fires when the visitor accepts analytics
+- For a returning visitor who already accepted, `CookieConsent` fires the same event on every page load, so the script loads without asking again
+- `AnalyticsGTM` loads on that event or on `cookie-consent-advertising-enabled`: the container serves the tags of both purposes, and Consent Mode holds back the ones the visitor refused
 - Fires `analytics-loaded` event when GA is initialized
 
 ### With Partytown

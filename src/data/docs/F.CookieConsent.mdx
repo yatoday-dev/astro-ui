@@ -146,13 +146,45 @@ const t = translations[lang] || translations.en;
 />
 ```
 
+## Purposes
+
+Declare what the site actually uses non-essential storage for. With the default single
+purpose the banner has two buttons, accept and reject. A site that also runs advertising
+tags (Google Ads conversions, remarketing) declares both, and the banner then offers a
+third button that opens one unticked box per purpose:
+
+```astro
+<CookieConsent
+  title="This website uses cookies"
+  description="We use cookies to analyze our traffic and to measure our advertising."
+  purposes={['analytics', 'advertising']}
+  purposeLabels={{
+    analytics: { title: 'Analytics', description: 'Measures how the site is used.' },
+    advertising: { title: 'Advertising', description: 'Measures the results of our ads.' },
+  }}
+  settingsText="Customize"
+  saveText="Save selection"
+/>
+```
+
+- `analytics` unlocks the Consent Mode signal `analytics_storage`; `advertising` unlocks
+  `ad_storage`, `ad_user_data` and `ad_personalization`. A signal of a purpose the site
+  did not declare, or the visitor did not accept, is always sent as `denied`.
+- A decision counts only for the `consentVersion` it was given under. When a site changes
+  its purposes it bumps `consentVersion` in the same change: every earlier decision,
+  acceptance or refusal, stops counting, nothing is granted, and the visitor is asked
+  again on their next visit.
+
 ## JavaScript API
 
 The component exposes a global `CookieConsent` object:
 
 ```javascript
-// Get current consent status ('accepted', 'denied', or null)
-const status = window.CookieConsent.getStatus();
+// Get the decision in force ({ status, categories, version, timestamp }), or null when the visitor has to be asked
+const decision = window.CookieConsent.getStatus();
+
+// Whether the visitor accepted a purpose ('analytics' or 'advertising')
+window.CookieConsent.has('advertising');
 
 // Programmatically show/hide banner
 window.CookieConsent.show();
@@ -177,14 +209,18 @@ window.addEventListener('cookie-consent-changed', (e) => {
   console.log('Was accepted:', e.detail.accepted); // true or false
 });
 
-// Listen for analytics enabled
+// One event per accepted purpose, on the choice and again on every later page load
 window.addEventListener('cookie-consent-analytics-enabled', () => {
   console.log('User accepted analytics cookies');
 });
 
+window.addEventListener('cookie-consent-advertising-enabled', () => {
+  console.log('User accepted advertising cookies');
+});
+
 // Listen specifically for accepted/denied
-window.addEventListener('cookie-consent-accepted', () => {
-  console.log('User accepted all cookies');
+window.addEventListener('cookie-consent-accepted', (e) => {
+  console.log('User accepted at least one purpose:', e.detail.categories);
 });
 
 window.addEventListener('cookie-consent-denied', () => {
@@ -217,6 +253,11 @@ window.addEventListener('cookie-consent-denied', () => {
     | `description` | `string` | - | Description text explaining cookie usage |
     | `denyText` | `string` | `"Deny"` | Text for the deny/reject button |
     | `allowText` | `string` | `"Allow all"` | Text for the allow/accept button |
+    | `consentVersion` | `string` | `"1.0"` | Version of the consent text; bump it when the purposes change and every visitor is asked again |
+    | `purposes` | `('analytics' \| 'advertising')[]` | `["analytics"]` | The non-essential purposes the site pursues; only these are asked for, recorded and granted |
+    | `purposeLabels` | `{ analytics?: { title, description }, advertising?: { title, description } }` | English texts | Name and one-line explanation of each purpose in the per-purpose choice |
+    | `settingsText` | `string` | `"Customize"` | Text for the button that opens the per-purpose choice (several purposes only) |
+    | `saveText` | `string` | `"Save selection"` | Text for the button that saves the per-purpose choice |
     | `cookieName` | `string` | `"cookie_consent"` | Cookie name to store consent preference |
     | `cookieExpireDays` | `number` | `365` | Cookie expiration in days |
     | `position` | `'bottom' \| 'top' \| 'center'` | `"bottom"` | Position of the banner |
@@ -227,6 +268,9 @@ window.addEventListener('cookie-consent-denied', () => {
     | `classes.actions` | `string` | - | CSS classes for button container |
     | `classes.denyButton` | `string` | - | CSS classes for deny button |
     | `classes.allowButton` | `string` | - | CSS classes for allow button |
+    | `classes.settingsButton` | `string` | - | CSS classes for the customize button |
+    | `classes.saveButton` | `string` | - | CSS classes for the save-selection button |
+    | `classes.purposes` | `string` | - | CSS classes for the list of purposes |
   </div>
 </div>
 

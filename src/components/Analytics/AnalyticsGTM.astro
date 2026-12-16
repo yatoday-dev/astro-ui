@@ -37,23 +37,29 @@ const { id = 'GTM-XXXXXXX', defer = false, requireConsent = true } = Astro.props
       }
 
       /*
-       * A returning visitor who already accepted must not have to accept again,
-       * so the stored decision is honoured on load as well as the live event.
+       * The container serves the tags of every purpose, so it loads as soon as
+       * the visitor has accepted any of them; Consent Mode then holds back the
+       * tags of a purpose they refused.
+       *
+       * CookieConsent is the only reader of the stored decision. It announces
+       * each accepted purpose on every page load as well as on a live choice,
+       * which covers this loader when it is placed before the banner; placed
+       * after it, the announcement has already gone out, so the banner is asked.
        */
-      function alreadyAccepted() {
-        try {
-          const data = localStorage.getItem('cookie_consent_status');
-          return data ? JSON.parse(data).status === 'accepted' : false;
-        } catch {
-          return false;
-        }
-      }
+      const PURPOSES = ['analytics', 'advertising'];
 
-      if (alreadyAccepted()) {
+      PURPOSES.forEach(function (purpose) {
+        window.addEventListener('cookie-consent-' + purpose + '-enabled', loadGTM);
+      });
+
+      if (
+        window.CookieConsent &&
+        PURPOSES.some(function (purpose) {
+          return window.CookieConsent.has(purpose);
+        })
+      ) {
         loadGTM();
       }
-
-      window.addEventListener('cookie-consent-analytics-enabled', loadGTM);
     })();
   </script>
 )}

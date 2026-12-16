@@ -1,12 +1,25 @@
 ---
-import type { CookieConsentProps as Props } from './types';
+import type { ConsentPurpose, CookieConsentProps as Props } from './types';
 import { cn } from '../../utils';
+
+const PURPOSE_DEFAULTS: Record<ConsentPurpose, { title: string; description: string }> = {
+  analytics: {
+    title: 'Analytics',
+    description: 'Measures how the site is used so that it can be improved.',
+  },
+  advertising: {
+    title: 'Advertising',
+    description: 'Measures the results of our advertising campaigns.',
+  },
+};
 
 const {
   title = await Astro.slots.render('title'),
   description = await Astro.slots.render('description'),
   denyText = 'Deny',
   allowText = 'Allow all',
+  settingsText = 'Customize',
+  saveText = 'Save selection',
   cookieName = 'cookie_consent_id',
   cookieExpireDays = 365,
   position = 'bottom',
@@ -15,6 +28,7 @@ const {
   organisationSuid = '',
   googleAnalyticsId = '',
   purposes = ['analytics'],
+  purposeLabels = {},
   classes = {},
   infoDialog = {},
 } = Astro.props;
@@ -34,7 +48,24 @@ const {
   actions: actionsClass = '',
   denyButton: denyButtonClass = '',
   allowButton: allowButtonClass = '',
+  settingsButton: settingsButtonClass = '',
+  saveButton: saveButtonClass = '',
+  purposes: purposesClass = '',
 } = classes;
+
+// More than one purpose means the visitor is owed a choice per purpose.
+const hasPurposeChoice = purposes.length > 1;
+const purposeItems = purposes.map((purpose) => ({
+  id: purpose,
+  ...PURPOSE_DEFAULTS[purpose],
+  ...purposeLabels[purpose],
+}));
+const secondaryButtonClass = cn(
+  'px-6 py-2.5 text-sm font-medium rounded-md',
+  'border border-border text-foreground',
+  'hover:bg-muted transition-colors',
+  'focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2'
+);
 
 const positionClasses = {
   bottom: 'bottom-0 left-0 right-0',
@@ -73,6 +104,28 @@ const positionClasses = {
 
         {description && <p class={cn('text-sm text-muted-foreground', descriptionClass)} set:html={description} />}
 
+        {
+          hasPurposeChoice && (
+            <div id="cookie-consent-purposes" class="hidden">
+              <fieldset class={cn('flex flex-col gap-3 border-t border-border pt-4', purposesClass)}>
+                {purposeItems.map((purpose) => (
+                  <label class="flex cursor-pointer items-start gap-3">
+                    <input
+                      type="checkbox"
+                      data-consent-purpose={purpose.id}
+                      class="mt-0.5 h-4 w-4 shrink-0 accent-primary"
+                    />
+                    <span class="text-sm">
+                      <span class="font-medium text-foreground">{purpose.title}</span>
+                      {purpose.description && <span class="block text-muted-foreground">{purpose.description}</span>}
+                    </span>
+                  </label>
+                ))}
+              </fieldset>
+            </div>
+          )
+        }
+
         <div class={cn('flex flex-wrap gap-3', actionsClass)}>
           <button
             type="button"
@@ -101,6 +154,28 @@ const positionClasses = {
           >
             {allowText}
           </button>
+          {
+            hasPurposeChoice && (
+              <>
+                <button
+                  type="button"
+                  id="cookie-consent-settings"
+                  aria-controls="cookie-consent-purposes"
+                  aria-expanded="false"
+                  class={cn(secondaryButtonClass, settingsButtonClass)}
+                >
+                  {settingsText}
+                </button>
+                <button
+                  type="button"
+                  id="cookie-consent-save"
+                  class={cn(secondaryButtonClass, 'hidden', saveButtonClass)}
+                >
+                  {saveText}
+                </button>
+              </>
+            )
+          }
         </div>
       </div>
     </div>
@@ -203,6 +278,12 @@ const positionClasses = {
     const infoDialog = document.getElementById('cookie-consent-info-dialog');
     if (!banner) return;
 
+    // Per-purpose choice: rendered only when the site declares several purposes
+    const purposesPanel = document.getElementById('cookie-consent-purposes');
+    const settingsBtn = document.getElementById('cookie-consent-settings');
+    const saveBtn = document.getElementById('cookie-consent-save');
+    const purposeInputs = Array.prototype.slice.call(banner.querySelectorAll('[data-consent-purpose]'));
+
     // Configuration from data attributes
     const config = {
       cookieName: banner.dataset.cookieName || 'cookie_consent_id',
@@ -229,17 +310,59 @@ const positionClasses = {
       advertising: ['ad_storage', 'ad_user_data', 'ad_personalization'],
     };
 
+    /** The consent API's category name for each purpose. */
+    const PURPOSE_CATEGORY = {
+      analytics: 'analytics',
+      advertising: 'marketing',
+    };
+
     const ALL_SIGNALS = ['analytics_storage', 'ad_storage', 'ad_user_data', 'ad_personalization'];
 
     function hasPurpose(purpose) {
       return config.purposes.indexOf(purpose) !== -1;
     }
 
-    /** The signals this site is entitled to ask for, given its declared purposes. */
-    function grantableSignals() {
-      return config.purposes.reduce(function (signals, purpose) {
-        return signals.concat(PURPOSE_SIGNALS[purpose] || []);
-      }, []);
+    /**
+     * The declared purposes a decision grants.
+     *
+     * The answer comes from the categories the record holds, never from the
+     * bare `accepted` status: a visitor can accept one purpose and refuse
+     * another, and a purpose the record does not name was never accepted.
+     *
+     * Records written before purposes existed hold Consent Mode signal names,
+     * and "accept" then granted every signal whatever the site asked for. Such
+     * a record still proves the analytics consent it was collected for, but it
+     * is no evidence that advertising was ever asked.
+     */
+    function consentedPurposes(record) {
+      if (!record || record.status !== 'accepted') return [];
+
+      const categories = record.categories || {};
+
+      return config.purposes.filter(function (purpose) {
+        if (categories[PURPOSE_CATEGORY[purpose]] === true) return true;
+        return purpose === 'analytics' && categories.analytics_storage === true;
+      });
+    }
+
+    /** The same answer for every declared purpose: accept all or reject all. */
+    function choiceForAll(value) {
+      const choices = {};
+      config.purposes.forEach(function (purpose) {
+        choices[purpose] = value;
+      });
+      return choices;
+    }
+
+    /** The per-purpose answer ticked in the banner. */
+    function selectedChoices() {
+      const choices = choiceForAll(false);
+      purposeInputs.forEach(function (input) {
+        if (hasPurpose(input.dataset.consentPurpose)) {
+          choices[input.dataset.consentPurpose] = input.checked;
+        }
+      });
+      return choices;
     }
 
     // Generate UUID v4
@@ -260,17 +383,36 @@ const positionClasses = {
       return null;
     }
 
-    // Get consent status from localStorage (faster than API call)
+    /**
+     * The version every decision was given under before the record kept it:
+     * the component's default, sent to the consent API since its first release.
+     */
+    const FIRST_CONSENT_VERSION = '1.0';
+
+    /**
+     * The visitor's decision, read from localStorage (faster than an API call),
+     * or null when they have to be asked.
+     *
+     * A decision counts only for the version of the consent text it was given
+     * under. When the site changes what it asks for it bumps `consentVersion`,
+     * and every earlier decision — acceptance or refusal — stops counting:
+     * nothing is granted and the banner asks again.
+     */
     function getConsentStatus() {
+      if (!getConsentId()) return null;
+
       try {
         const data = localStorage.getItem('cookie_consent_status');
-        return data ? JSON.parse(data) : null;
+        const record = data ? JSON.parse(data) : null;
+        if (!record) return null;
+
+        return (record.version || FIRST_CONSENT_VERSION) === config.consentVersion ? record : null;
       } catch (e) {
         return null;
       }
     }
 
-    // Save consent status to localStorage
+    // Save consent status to localStorage, with the version of the text it answers
     function saveConsentStatus(status, categories) {
       try {
         localStorage.setItem(
@@ -278,6 +420,7 @@ const positionClasses = {
           JSON.stringify({
             status: status,
             categories: categories,
+            version: config.consentVersion,
             timestamp: new Date().toISOString(),
           })
         );
@@ -294,27 +437,43 @@ const positionClasses = {
     }
 
     /**
-     * Update Google Consent Mode.
+     * Update Google Consent Mode with the purposes the visitor consented to.
      *
      * Every signal is sent on every update, but only the ones covered by a
-     * declared purpose can carry `granted`. Sending the rest as an explicit
+     * consented purpose can carry `granted`. Sending the rest as an explicit
      * `denied` — rather than omitting them — means an accepting visitor cannot
      * end up with an advertising grant left over from a stale default.
      */
-    function updateGoogleConsent(granted) {
+    function updateGoogleConsent(purposes) {
       if (typeof gtag !== 'function') return;
 
-      const grantable = granted ? grantableSignals() : [];
+      const granted = purposes.reduce(function (signals, purpose) {
+        return signals.concat(PURPOSE_SIGNALS[purpose] || []);
+      }, []);
       const update = {};
 
       ALL_SIGNALS.forEach(function (signal) {
-        update[signal] = grantable.indexOf(signal) !== -1 ? 'granted' : 'denied';
+        update[signal] = granted.indexOf(signal) !== -1 ? 'granted' : 'denied';
       });
 
       gtag('consent', 'update', update);
-      gtag('event', granted ? 'consent_granted' : 'consent_denied');
+      gtag('event', granted.length ? 'consent_granted' : 'consent_denied');
 
       console.log('[CookieConsent] Google Consent Mode updated:', update);
+    }
+
+    /**
+     * Tell the tag loaders which purposes are now allowed, one event each:
+     * `cookie-consent-analytics-enabled`, `cookie-consent-advertising-enabled`.
+     */
+    function announcePurposes(purposes, consentId) {
+      purposes.forEach(function (purpose) {
+        window.dispatchEvent(
+          new CustomEvent('cookie-consent-' + purpose + '-enabled', {
+            detail: { consentId },
+          })
+        );
+      });
     }
 
     // Send consent to backend API
@@ -354,8 +513,26 @@ const positionClasses = {
       }
     }
 
+    // Open/close the per-purpose choice inside the banner
+    function togglePurposeChoice(open) {
+      if (!purposesPanel) return;
+      purposesPanel.classList.toggle('hidden', !open);
+      if (settingsBtn) {
+        settingsBtn.classList.toggle('hidden', open);
+        settingsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+      if (saveBtn) saveBtn.classList.toggle('hidden', !open);
+    }
+
     // Show/hide banner, FAB, and info dialog
     function showBanner() {
+      // The boxes start from what the visitor already chose, never pre-ticked beyond it
+      const consented = consentedPurposes(getConsentStatus());
+      purposeInputs.forEach(function (input) {
+        input.checked = consented.indexOf(input.dataset.consentPurpose) !== -1;
+      });
+      togglePurposeChoice(false);
+
       banner.classList.remove('hidden');
       if (fab) fab.classList.add('hidden');
       if (infoDialog) infoDialog.classList.add('hidden');
@@ -410,8 +587,17 @@ const positionClasses = {
       if (infoDialog) infoDialog.classList.add('hidden');
     }
 
-    // Handle consent
-    function handleConsent(accepted) {
+    /**
+     * Record a decision: `choices` maps each declared purpose to true or false.
+     *
+     * The status is `accepted` as soon as one purpose is, and the categories
+     * say which — so what is stored as proof of consent matches what the
+     * visitor was actually asked and what they answered.
+     */
+    function handleConsent(choices) {
+      const accepted = config.purposes.some(function (purpose) {
+        return choices[purpose] === true;
+      });
       const status = accepted ? 'accepted' : 'denied';
 
       // Get or create consent ID
@@ -421,20 +607,19 @@ const positionClasses = {
         setConsentIdCookie(consentId);
       }
 
-      // The record uses the consent API's category names, and marks a category
-      // true only where the site declared that purpose — so what is stored as
-      // proof of consent matches what the visitor was actually asked for.
+      // The record uses the consent API's category names
       const categories = {
         necessary: true,
-        analytics: accepted && hasPurpose('analytics'),
-        marketing: accepted && hasPurpose('advertising'),
+        analytics: choices.analytics === true && hasPurpose('analytics'),
+        marketing: choices.advertising === true && hasPurpose('advertising'),
       };
 
       // Save to localStorage for quick access
       saveConsentStatus(status, categories);
 
       // Update Google Consent Mode
-      updateGoogleConsent(accepted);
+      const consented = consentedPurposes({ status: status, categories: categories });
+      updateGoogleConsent(consented);
 
       // Send to backend
       sendConsentToBackend(consentId, status, categories);
@@ -456,14 +641,8 @@ const positionClasses = {
         })
       );
 
-      // Only load analytics if analytics is a purpose this site declared.
-      if (categories.analytics) {
-        window.dispatchEvent(
-          new CustomEvent('cookie-consent-analytics-enabled', {
-            detail: { consentId },
-          })
-        );
-      }
+      // Let the tags of each accepted purpose load
+      announcePurposes(consented, consentId);
     }
 
     // Initialize on page load
@@ -471,22 +650,18 @@ const positionClasses = {
       const consentId = getConsentId();
       const savedConsent = getConsentStatus();
 
-      if (consentId && savedConsent) {
-        // User has already made a choice - show FAB, hide banner
+      if (savedConsent) {
         console.log('[CookieConsent] Existing consent found:', savedConsent.status);
+
+        // Apply saved consent to Google: only what the stored decision grants
+        const consented = consentedPurposes(savedConsent);
+        updateGoogleConsent(consented);
+
+        // Returning visitor: the tags of the purposes already accepted load again
+        announcePurposes(consented, consentId);
+
+        // User has already made a choice - show FAB, hide banner
         showFab();
-
-        // Apply saved consent to Google
-        updateGoogleConsent(savedConsent.status === 'accepted');
-
-        // Re-dispatch event for SPA navigation
-        if (savedConsent.status === 'accepted' && hasPurpose('analytics')) {
-          window.dispatchEvent(
-            new CustomEvent('cookie-consent-analytics-enabled', {
-              detail: { consentId },
-            })
-          );
-        }
       } else {
         // No consent yet - show banner, hide FAB
         showBanner();
@@ -499,13 +674,25 @@ const positionClasses = {
 
     if (denyBtn) {
       denyBtn.addEventListener('click', function () {
-        handleConsent(false);
+        handleConsent(choiceForAll(false));
       });
     }
 
     if (allowBtn) {
       allowBtn.addEventListener('click', function () {
-        handleConsent(true);
+        handleConsent(choiceForAll(true));
+      });
+    }
+
+    if (settingsBtn) {
+      settingsBtn.addEventListener('click', function () {
+        togglePurposeChoice(true);
+      });
+    }
+
+    if (saveBtn) {
+      saveBtn.addEventListener('click', function () {
+        handleConsent(selectedChoices());
       });
     }
 
@@ -551,11 +738,15 @@ const positionClasses = {
       hide: hideBanner,
       showInfo: showInfoDialog,
       hideInfo: hideInfoDialog,
+      /** Whether the stored decision grants this purpose: what a tag loader asks before loading. */
+      has: function (purpose) {
+        return consentedPurposes(getConsentStatus()).indexOf(purpose) !== -1;
+      },
       accept: function () {
-        handleConsent(true);
+        handleConsent(choiceForAll(true));
       },
       deny: function () {
-        handleConsent(false);
+        handleConsent(choiceForAll(false));
       },
       reset: function () {
         // Clear cookie
@@ -563,7 +754,7 @@ const positionClasses = {
         // Clear localStorage
         localStorage.removeItem('cookie_consent_status');
         // Reset Google consent to denied
-        updateGoogleConsent(false);
+        updateGoogleConsent([]);
         // Hide info dialog if open
         hideInfoDialog();
         // Show banner, hide FAB
