@@ -1,298 +1,208 @@
 <script lang="ts">
-  import type { SvelteWidgetNavbarProps } from './types';
+  import type { IMenuLink, SvelteWidgetNavbarProps } from './types';
+  import './navbar.css';
   import { onMount } from 'svelte';
-  import DarkMode from '../DarkMode/DarkMode.svelte';
   import Button from '../Button/Button.svelte';
+  import DarkMode from '../DarkMode/DarkMode.svelte';
+  import LinkColumns from '../LinkColumns/LinkColumns.svelte';
   import WidgetWrapper from '../WidgetWrapper/WidgetWrapper.svelte';
-  import navbarBreakpoints from './breakpoints';
-  import { cn, trimSlash, setMenuToggleExpanded } from '../../utils';
-  import { twMerge } from 'tailwind-merge';
+  import { inlineHandler } from '../LinkColumns/inline-handler';
+  import ToggleMenu from './ToggleMenu.svelte';
+  import { navbarClasses } from './classes';
+  import { setupNavbar } from './navbar';
+  import { panelColumns } from './types';
+  import { isCurrentPath } from '../../utils';
 
   let {
+    id = 'header',
     links = [],
     actions = [],
     isSticky = false,
     isDark = false,
     showToggleTheme = false,
+    initialMode = 'system',
     position = 'center',
     breakpoint = 'md',
+    panels = 'dropdown',
+    foldedPanels = 'open',
+    labels = {},
     classes = {},
     scrollOffset = 60,
     as = 'header',
     toggleMenuLabel = 'Toggle Menu',
+    class: className,
+    containerClass,
     bg,
+    top,
+    bottom,
     logo,
     toggleMenu,
+    quickActions,
+    foldedMenu,
     actionsSlot,
+    trigger,
+    panel,
+    renderIcon,
     ref = $bindable(null),
     ...restProps
   }: SvelteWidgetNavbarProps = $props();
 
-  const bp = navbarBreakpoints[breakpoint];
+  const part = $derived(
+    navbarClasses({
+      breakpoint,
+      panels,
+      foldedPanels,
+      position,
+      classes,
+      isSticky,
+      isDark,
+      class: className as string | undefined,
+      containerClass,
+    })
+  );
+  const menuId = $derived(`${id}-menu`);
+  const pathname = typeof window === 'undefined' ? '' : window.location.pathname;
+  const hasPanel = (item: IMenuLink) => !!(item.links?.length || (panel && item.key));
+  const isCurrent = (item: IMenuLink) => item.active ?? isCurrentPath(item.href, pathname);
+  const widthOf = (item: IMenuLink) => item.width ?? (item.mega && panels === 'dropdown' ? 'full' : 'fit');
 
-  const {
-    header: headerClass = '',
-    container: containerClass = 'max-w-7xl 2xl:max-w-[96rem] md:mx-auto',
-    links: linksClass = 'hover:text-link dark:hover:text-white',
-    dropdown: dropdownClass = bp.dropdownSurface,
-    dropdownLinks: dropdownLinksClass = 'hover:bg-black/10 hover:text-link dark:hover:text-white dark:hover:bg-white/10',
-    darkModeIcon: darkModeIconClass = '',
-    pinned: pinnedClasses = bp.pinned,
-    unpinned: unpinnedClasses = '',
-  } = classes;
-
-  const currentPath = $derived(`/${trimSlash(typeof window !== 'undefined' ? window.location.pathname : '')}`);
-
-  let headerElement = $state<HTMLElement | null>(null);
-
-  function toggleClasses(elem: HTMLElement | null, ...classNames: string[]) {
-    if (!elem) return;
-    classNames.forEach((className) => elem.classList.toggle(className));
-  }
-
-  function addClasses(elem: HTMLElement | string | null, ...classNames: string[]) {
-    if (typeof elem === 'string') {
-      document.querySelectorAll(elem).forEach((el) => {
-        classNames.forEach((className) => el.classList.add(className));
-      });
-    } else if (elem) {
-      classNames.forEach((className) => elem.classList.add(className));
-    }
-  }
-
-  function removeClasses(elem: HTMLElement | string | null, ...classNames: string[]) {
-    if (typeof elem === 'string') {
-      document.querySelectorAll(elem).forEach((el) => {
-        classNames.forEach((className) => el.classList.remove(className));
-      });
-    } else if (elem) {
-      classNames.forEach((className) => elem.classList.remove(className));
-    }
-  }
-
-  onMount(() => {
-    const header = document.querySelector('[data-yt-sticky-header]') as HTMLElement;
-    if (!header) return;
-
-    const scrollOffsetVal = Number(header.dataset.scrollOffset) || 0;
-    const pinnedClassesVal = header.dataset.pinnedClasses || '';
-    const unpinnedClassesVal = header.dataset.unpinnedClasses || '';
-
-    let lastKnownScrollPosition = window.scrollY;
-    let ticking = true;
-
-    const handleToggleMenu = (e: Event) => {
-      const elem = e.currentTarget as HTMLElement;
-      setMenuToggleExpanded(elem, !elem.classList.contains('expanded'));
-      toggleClasses(document.body, 'overflow-hidden');
-      toggleClasses(document.getElementById('header'), 'h-screen', 'expanded');
-      toggleClasses('[data-yt-sticky-header] nav' as any, 'hidden');
-      toggleClasses('[data-yt-actions]' as any, 'hidden');
-    };
-
-    const hiddenNav = () => {
-      setMenuToggleExpanded('[data-yt-toggle-menu]', false);
-      removeClasses(document.body, 'overflow-hidden');
-      removeClasses(document.getElementById('header'), 'h-screen', 'expanded');
-      addClasses('[data-yt-sticky-header] nav', 'hidden');
-      addClasses('[data-yt-actions]', 'hidden');
-    };
-
-    const applyHeaderStylesOnScroll = () => {
-      if (lastKnownScrollPosition > scrollOffsetVal && !header.classList.contains('scroll')) {
-        addClasses(header, 'scroll', ...pinnedClassesVal.split(' '));
-        removeClasses(header, ...unpinnedClassesVal.split(' '));
-      } else if (lastKnownScrollPosition <= scrollOffsetVal && header.classList.contains('scroll')) {
-        removeClasses(header, 'scroll', ...pinnedClassesVal.split(' '));
-        addClasses(header, ...unpinnedClassesVal.split(' '));
-      }
-      ticking = false;
-    };
-    applyHeaderStylesOnScroll();
-
-    const toggleMenuEl = document.querySelector('[data-yt-toggle-menu]');
-    if (toggleMenuEl) {
-      toggleMenuEl.addEventListener('click', handleToggleMenu);
-    }
-
-    const navEl = document.querySelector('[data-yt-sticky-header] nav');
-    if (navEl) {
-      navEl.addEventListener('click', hiddenNav);
-    }
-
-    const mediaQuery = window.matchMedia(bp.foldQuery);
-    mediaQuery.addEventListener('change', hiddenNav);
-
-    const handleScroll = () => {
-      lastKnownScrollPosition = window.scrollY;
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          applyHeaderStylesOnScroll();
-        });
-        ticking = true;
-      }
-    };
-
-    document.addEventListener('scroll', handleScroll);
-
-    return () => {
-      if (toggleMenuEl) {
-        toggleMenuEl.removeEventListener('click', handleToggleMenu);
-      }
-      if (navEl) {
-        navEl.removeEventListener('click', hiddenNav);
-      }
-      mediaQuery.removeEventListener('change', hiddenNav);
-      document.removeEventListener('scroll', handleScroll);
-    };
-  });
+  onMount(() => (ref ? setupNavbar(ref) : undefined));
 </script>
 
+{#snippet words(item: IMenuLink)}
+  {#snippet usual()}
+    {#if item.icon && renderIcon}
+      <span class="me-1 size-4" aria-hidden="true">{@render renderIcon(item.icon)}</span>
+    {/if}
+    {#if item.html}{@html item.html}{:else}{item.text}{/if}
+  {/snippet}
+  {#if trigger}{@render trigger(item, usual)}{:else}{@render usual()}{/if}
+{/snippet}
+
 <WidgetWrapper
-  id="header"
+  {id}
   {isDark}
   {bg}
   {as}
-  class={cn(
-    { sticky: isSticky, relative: !isSticky, dark: isDark },
-    '-top-[1px] z-40 flex-none w-full transition-[opacity] ease-in-out',
-    headerClass,
-    unpinnedClasses
-  )}
-  containerClass={twMerge('py-0 md:py-0 lg:py-0', containerClass)}
-  bind:ref={headerElement}
-  {...(isSticky ? { 'data-yt-sticky-header': true } : {})}
+  before={top}
+  after={bottom}
+  class={part.header}
+  containerClass={part.container}
+  bind:ref
+  data-yt-navbar
+  data-panels={panels}
+  data-yt-sticky-header={isSticky ? '' : undefined}
   data-scroll-offset={scrollOffset}
-  data-fold-query={bp.foldQuery}
-  data-pinned-classes={pinnedClasses}
-  data-unpinned-classes={unpinnedClasses}
+  data-fold-query={part.foldQuery}
+  data-pinned-classes={part.pinned}
+  data-unpinned-classes={part.unpinned}
   {...restProps}
 >
-  <div
-    class={cn('relative text-default py-3 mx-auto w-full', position === 'center' ? bp.rowCenter : bp.row)}
-  >
-    <div class={cn({ 'mr-auto rtl:mr-0 rtl:ml-auto': position === 'right' }, 'flex justify-between items-center')}>
-      {#if logo}
-        {@render logo()}
-      {:else}
-        <span>Logo</span>
-      {/if}
-      <div class={bp.toggle}>
+  <div class={part.row} data-yt-navbar-row>
+    <div class={part.brand}>
+      {#if logo}{@render logo()}{:else}<span>Logo</span>{/if}
+      <div class={part.toggle}>
+        {@render quickActions?.()}
         {#if toggleMenu}
           {@render toggleMenu()}
         {:else}
-          <button
-            type="button"
-            class="flex flex-col h-12 w-12 rounded-sm justify-center items-center cursor-pointer group"
-            aria-label={toggleMenuLabel}
-            aria-expanded="false"
-            aria-controls="header-menu"
-            data-yt-toggle-menu
-          >
-            <span class="sr-only">{toggleMenuLabel}</span>
-            <span
-              aria-hidden="true"
-              class="h-0.5 w-6 my-1 rounded-full bg-black dark:bg-white transition ease transform duration-200 opacity-80 group-[.expanded]:rotate-45 group-[.expanded]:translate-y-2.5"
-            ></span>
-            <span
-              aria-hidden="true"
-              class="h-0.5 w-6 my-1 rounded-full bg-black dark:bg-white transition ease transform duration-200 opacity-80 group-[.expanded]:opacity-0"
-            ></span>
-            <span
-              aria-hidden="true"
-              class="h-0.5 w-6 my-1 rounded-full bg-black dark:bg-white transition ease transform duration-200 opacity-80 group-[.expanded]:-rotate-45 group-[.expanded]:-translate-y-2.5"
-            ></span>
-          </button>
+          <ToggleMenu label={labels.toggle ?? toggleMenuLabel} controls={menuId} />
         {/if}
       </div>
     </div>
-    <nav
-      id="header-menu"
-      class={bp.nav}
-      aria-label="Main navigation"
-    >
-      <ul class={bp.list}>
-        {#each links as { text, href, links: subLinks }}
-          <li class={subLinks?.length ? 'dropdown' : ''}>
-            {#if subLinks?.length}
-              <button
-                type="button"
-                class={cn('px-4 py-3 flex items-center whitespace-nowrap cursor-pointer', linksClass)}
-              >
-                {text}
-                <span class={bp.chevron}>▼</span>
-              </button>
-              <ul
-                class={cn(bp.dropdown, dropdownClass)}
-              >
-                {#each subLinks as { text: text2, href: href2 }}
-                  <li class="px-1">
-                    <a
-                      class={cn(
-                        'first:rounded-t last:rounded-b py-2 px-5 block whitespace-no-wrap',
-                        { 'link-active': href2 === currentPath },
-                        dropdownLinksClass
-                      )}
-                      href={href2}
+
+    <div id={menuId} popover="auto" class={part.menu} data-yt-navbar-menu>
+      {#if foldedMenu}<div class={part.foldedMenu}>{@render foldedMenu()}</div>{/if}
+      <nav class={part.nav(!!foldedMenu)} aria-label={labels.nav ?? 'Main navigation'}>
+        <ul class={part.list}>
+          {#each links as item, index}
+            {@const panelId = `${id}-panel-${item.key ?? index}`}
+            {@const width = widthOf(item)}
+            <li data-yt-navbar-item>
+              <div class={part.head} data-yt-navbar-head>
+                {#if hasPanel(item) && !item.split && foldedPanels === 'open'}
+                  <p class={part.foldedHeading}>{@render words(item)}</p>
+                {/if}
+                {#if !hasPanel(item) || item.split}
+                  <a
+                    href={item.href}
+                    aria-label={item.ariaLabel}
+                    aria-current={isCurrent(item) ? 'page' : undefined}
+                    class={part.link(isCurrent(item), hasPanel(item) && item.split)}
+                    use:inlineHandler={item.onclick}
+                    {...item.attrs}
+                  >
+                    {@render words(item)}
+                  </a>
+                {/if}
+                {#if hasPanel(item)}
+                  <button
+                    type="button"
+                    aria-label={item.split
+                      ? (labels.panel ?? '{text}: more').replace('{text}', item.text ?? '')
+                      : item.ariaLabel}
+                    aria-expanded="false"
+                    aria-controls={panelId}
+                    class={part.trigger(item.split)}
+                    data-yt-navbar-trigger
+                  >
+                    {#if !item.split}{@render words(item)}{/if}
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      class={part.chevron}
+                      aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg
                     >
-                      {text2}
-                    </a>
-                  </li>
-                {/each}
-              </ul>
-            {:else}
-              <a
-                class={cn('px-4 py-3 flex items-center whitespace-nowrap', { 'link-active': href === currentPath }, linksClass)}
-                {href}
-              >
-                {text}
-              </a>
+                  </button>
+                {/if}
+              </div>
+              {#if hasPanel(item)}
+                {#snippet columns()}
+                  {#if item.links}
+                    <LinkColumns
+                      columns={panelColumns(item)}
+                      look={item.look ?? (item.mega ? 'tiles' : 'rows')}
+                      class={part.columns(width, item.mega)}
+                      classes={part.linkColumns(item.mega)}
+                      style={`--yt-navbar-columns: repeat(${item.links.length}, minmax(0, 1fr))`}
+                      {renderIcon}
+                      data-yt-navbar-columns
+                    />
+                  {/if}
+                {/snippet}
+                <div id={panelId} class={part.panel(width, item.mega)} data-width={width} data-yt-navbar-panel>
+                  <div>
+                    {#if panel}{@render panel(item, columns)}{:else}{@render columns()}{/if}
+                  </div>
+                </div>
+              {/if}
+            </li>
+          {/each}
+        </ul>
+      </nav>
+
+      <div class={part.actions} data-yt-actions>
+        <div class={part.actionsInner}>
+          <div class="flex">
+            {#if showToggleTheme}
+              <DarkMode {initialMode} label={labels.theme} class={part.darkMode} iconClass={part.darkModeIcon} />
             {/if}
-          </li>
-        {/each}
-      </ul>
-    </nav>
-    <div
-      class={cn(
-        { 'ml-auto rtl:ml-0 rtl:mr-auto': position === 'left' },
-        bp.actions
-      )}
-      data-yt-actions
-    >
-      <div class={bp.actionsInner}>
-        <div class="flex">
-          {#if showToggleTheme}
-            <DarkMode iconClass={cn(bp.darkModeIcon, darkModeIconClass)} />
+          </div>
+          {#if actionsSlot}
+            {@render actionsSlot()}
+          {:else if actions.length}
+            <span class="ms-4">
+              {#each actions as { class: own, ...button }}
+                <Button {...button} class={part.action(own as string)} />
+              {/each}
+            </span>
           {/if}
         </div>
-
-        {#if actionsSlot}
-          {@render actionsSlot()}
-        {:else if actions?.length}
-          <span class="ml-4 rtl:ml-0 rtl:mr-4">
-            {#each actions as btnProps}
-              <Button {...btnProps} class={bp.action} />
-            {/each}
-          </span>
-        {/if}
       </div>
     </div>
   </div>
 </WidgetWrapper>
-
-<style>
-  :global(#header.expanded nav) {
-    position: fixed;
-    top: 70px;
-    left: 0;
-    right: 0;
-    bottom: 70px !important;
-    padding: 0 5px;
-  }
-
-  :global(.dropdown:focus .dropdown-menu),
-  :global(.dropdown:focus-within .dropdown-menu),
-  :global(.dropdown:hover .dropdown-menu) {
-    display: block;
-  }
-</style>

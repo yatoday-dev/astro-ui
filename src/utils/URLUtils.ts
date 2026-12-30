@@ -57,3 +57,14 @@ export const getCanonical = (path: string = ''): string | URL => {
 
   return url;
 };
+
+/**
+ * Whether a link leads to the page that is open. A slash at the end makes no difference; a link to another site or to a
+ * part of a page (`#plans`) is never «this page».
+ *
+ * @param {string} [href] - The address of the link.
+ * @param {string} pathname - The path of the page that is open.
+ * @returns {boolean}
+ */
+export const isCurrentPath = (href: string | undefined, pathname: string): boolean =>
+  !!href && href.startsWith('/') && !/[?#]/.test(href) && trimSlash(href) === trimSlash(pathname);

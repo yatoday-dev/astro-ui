@@ -7,6 +7,7 @@ import SourceLink from '~/playground/components/SourceLink.astro';
 import Demo from '~/playground/components/Demo.astro';
 import WidgetNavbar from '~/components/WidgetNavbar/WidgetNavbar.astro';
 import Button from '~/components/Button/Button.astro';
+import LinkColumns from '~/components/LinkColumns/LinkColumns.astro';
 
 export const demoActions = [{ text: 'Action', href: '/', variant: 'outline' }];
 export const demoLinks = [
@@ -34,7 +35,10 @@ export const demoLinks = [
 
 <SourceLink name="WidgetNavbar" />
 
-.
+The header of a site: the logo, the menu and the actions in a row, which folds into a menu behind the burger on a narrow
+screen. Any part of it takes your classes (`classes`), any word is yours (`labels`), and any region, the panel of any item
+included, can hold whatever you put into its slot. [WidgetNavbarFlyout](/docs/widgetnavbarflyout) is the same component whose
+items share one panel.
 
 <Demo title="">
   <WidgetNavbar 
@@ -254,27 +258,196 @@ the layout classes, the menu script and the mega panel's grid all follow it.
 <WidgetNavbar breakpoint="lg" links={[...]} actions={[...]} />
 ```
 
+## Anything in a panel
+
+Give an item a `key`, and its panel has slots of its own: `panel-<key>` replaces what the panel holds,
+`panel-<key>-before` and `panel-<key>-after` add to it, and `trigger-<key>` replaces the words in the bar.
+An item with a panel in a slot needs no `links`. The same content stands in the folded menu.
+
+<Demo title="Panels of your own" class="h-96">
+  <WidgetNavbar
+    position="left"
+    classes={{ container: "mx-auto max-w-6xl bg-background text-foreground" }}
+    links={[
+      {
+        text: "Products",
+        key: "products",
+        href: "/docs/widgetnavbar",
+        split: true,
+        mega: true,
+        links: [
+          { text: "Windows", links: [
+            { text: "PVC windows", href: "/#pvc", icon: "tabler:window", description: "Best price-to-insulation ratio" },
+            { text: "Soundproof windows", href: "/#quiet", icon: "tabler:ear", description: "Acoustic glazing for busy streets" },
+          ] },
+          { text: "Doors", links: [
+            { text: "Entrance doors", href: "/#entrance", icon: "tabler:door", description: "Secure, insulated front doors" },
+            { text: "Sliding doors", href: "/#sliding", icon: "tabler:arrows-horizontal", description: "Smooth, space-saving glazing" },
+          ] },
+        ],
+      },
+      { text: "Offer", key: "offer" },
+      { text: "Contact", href: "/#contact" },
+    ]}
+  >
+    <Fragment slot="logo">LOGO</Fragment>
+    <p slot="panel-products-after" class="border-t border-border px-6 py-4 text-sm md:px-8">Not sure which one? <a href="/#advice" class="underline">Ask for advice</a></p>
+    <div slot="panel-offer" class="flex max-w-sm flex-col items-start gap-3 p-6">
+      <p class="text-lg font-semibold">Free measuring until spring</p>
+      <p class="text-sm text-muted-foreground">Leave your address, and we come with a laser and samples.</p>
+      <Button href="/#start" variant="primary" size="sm">Book a visit</Button>
+    </div>
+  </WidgetNavbar>
+</Demo>
+
+```astro
+<WidgetNavbar
+  links={[
+    // `split`: the words lead to the page, the chevron beside them opens the panel
+    { text: 'Products', key: 'products', href: '/products/', split: true, mega: true, links: [/* columns */] },
+    { text: 'Offer', key: 'offer' },
+    { text: 'Contact', href: '/contact/' },
+  ]}
+>
+  <p slot="panel-products-after">Not sure which one? <a href="/advice/">Ask for advice</a></p>
+  <div slot="panel-offer">Anything at all: a picture, a form, a component</div>
+</WidgetNavbar>
+```
+
+A slot's name cannot be made in a loop (`.map()` gives Astro a list, and it takes no slots from one): write one line per item.
+
+## The folded menu
+
+By default every panel is open in the folded menu. With `foldedPanels="closed"` each opens when its item is pressed, which suits
+a long menu. The slot `quick-actions` stands beside the burger, `toggle-menu` replaces the burger itself (any `<button>` with
+`data-yt-toggle-menu` opens the menu), and `folded-menu` replaces the links for the narrow screen alone.
+
+The menu is the browser's own popover: it closes by Escape, by a link and by a press outside, the page under it does not
+scroll, and it works in a header that is not sticky, too.
+
+```astro
+<WidgetNavbar foldedPanels="closed" links={[...]}>
+  <a slot="quick-actions" href="/cart/">Cart</a>
+</WidgetNavbar>
+```
+
+## Regions around the row
+
+`top` and `bottom` go over the full width, above the row and below it: an announcement, a phone number, a second row of links.
+
+<Demo title="An announcement above and categories below">
+  <WidgetNavbar links={demoLinks} classes={{ container: "mx-auto max-w-6xl bg-background text-foreground" }}>
+    <p slot="top" class="bg-foreground px-4 py-2 text-center text-sm text-background">Free delivery from 50 €</p>
+    <Fragment slot="logo">LOGO</Fragment>
+    <LinkColumns
+      slot="bottom"
+      look="text"
+      class="border-t border-border px-6 pt-3"
+      classes={{ list: 'flex-row gap-6 pb-3' }}
+      columns={[{ links: [{ text: 'Windows', href: '/#w' }, { text: 'Doors', href: '/#d' }, { text: 'Sale', href: '/#s' }] }]}
+    />
+  </WidgetNavbar>
+</Demo>
+
+```astro
+<WidgetNavbar links={[...]}>
+  <p slot="top">Free delivery from 50 €</p>
+  <LinkColumns slot="bottom" look="text" classes={{ list: 'flex-row gap-6' }} columns={[{ links: [...] }]} />
+</WidgetNavbar>
+```
+
 ## Props
 
 <div className="overflow-x-auto">
   <div className="min-w-xl">
     | Prop | Type | Default | Description |
     |------|------|---------|---------|
-    | `position` | `center` \| `left` \| `right` | `center` | - |
-    | `breakpoint` | `sm` \| `md` \| `lg` \| `xl` | `md` | The width from which the links are laid out in a row; below it they fold into the burger menu |
-    | `links` | `Array` | `[]` | Array of [Link](/docs/types#link) items |
+    | `links` | `IMenuLink[]` | `[]` | The items of the menu, see below |
     | `actions` | `Array` | `[]` | Array of [ToAction](/docs/types#toaction) components |
-    | `isSticky` | `boolean` | `false` | - |
+    | `position` | `center` \| `left` \| `right` | `center` | Where the menu stands between the logo and the actions |
+    | `breakpoint` | `sm` \| `md` \| `lg` \| `xl` \| `2xl` | `md` | The width from which the links are laid out in a row; below it they fold into the burger menu |
+    | `panels` | `dropdown` \| `flyout` | `dropdown` | A panel per item, or one that moves from item to item ([WidgetNavbarFlyout](/docs/widgetnavbarflyout)) |
+    | `foldedPanels` | `open` \| `closed` | `open` | The panels in the folded menu |
+    | `isSticky` | `boolean` | `false` | The header stays at the top while the page scrolls |
+    | `scrollOffset` | `number` | `60` | How far the page is scrolled before a sticky header takes the `pinned` classes |
     | `isDark` | `boolean` | `false` | Adds the `dark` CSS class to the [WidgetWrapper](/docs/feature-widget-wrapper) |
     | `showToggleTheme` | `boolean` | `false` | - |
-    | `scrollOffset` | `number` | `60` | How much do you need to scroll the page to apply `pinned` classes |
-    | `classes.header` | `string` | `` | CSS classes for the wrapper header container |
-    | `classes.container` | `string` | `max-w-7xl 2xl:max-w-[96rem] md:mx-auto` | CSS classes for the container |
-    | `classes.links` | `string` | `hover:text-link dark:hover:text-white` | - |
-    | `classes.dropdown` | `string` | `bg-background text-foreground md:shadow-lg` | The `md:` follows `breakpoint` |
-    | `classes.dropdownLinks` | `string` | `hover:bg-black/10 hover:text-link dark:hover:text-white dark:hover:bg-white/10` | - |
-    | `classes.darkModeIcon` | `string` | - | - |
-    | `classes.pinned` | `string` | `bg-background md:bg-background/90 md:backdrop-blur-md` | Classes that will be applied when scrolling the page; the `md:` follows `breakpoint` |
-    | `classes.unpinned` | `string` | - | Classes applied by default |
+    | `initialMode` | `system` \| `light` \| `dark` \| `light:only` \| `dark:only` | `system` | See [DarkMode](/docs/darkmode) |
+    | `labels` | `{ nav, toggle, theme, panel }` | in English | The words a screen reader says: the menu, the burger, the button of the theme, the chevron of a `split` item (`{text}` stands for its words) |
+    | `id` | `string` | `header` | The parts take their ids from it; two headers of one page need different ones |
+    | `classes` | `object` | - | See below |
   </div>
 </div>
+
+Any other attribute goes to the `<header>`.
+
+### An item of `links`
+
+<div className="overflow-x-auto">
+  <div className="min-w-xl">
+    | Field | Description |
+    |------|---------|
+    | `text`, `html` | The words, or the words as markup |
+    | `href`, `icon`, `ariaLabel`, `onclick`, `attrs` | Of the link; `attrs` are any other attributes (`target`, `rel`, `data-*`) |
+    | `description` | A line under the words, in a panel |
+    | `active` | Marks the page that is open. Without it the address decides, with or without a slash at the end |
+    | `links` | Makes a panel of these links |
+    | `mega` | The `links` are columns, each with its `text` for a title and its own `links` |
+    | `look` | How the links of the panel are drawn: `rows`, `tiles` (of a mega panel by default) or `text`, see [LinkColumns](/docs/linkcolumns) |
+    | `width` | `fit` (as the content) or `full` (as the bar; a mega dropdown by default) |
+    | `split` | The words lead to `href`, and the chevron beside them opens the panel |
+    | `key` | Names the slots of the item |
+  </div>
+</div>
+
+A panel is never wider than the bar nor taller than the window: long words wrap, columns that still do not fit go on in the next
+row, and what is taller scrolls.
+
+### Classes
+
+A part is its geometry and its colours. A class you give **replaces the colours** listed here and **wins over the geometry**.
+
+<div className="overflow-x-auto">
+  <div className="min-w-xl">
+    | Part | Colours replaced | Description |
+    |------|---------|---------|
+    | `header` | - | The `<header>` |
+    | `container`, `row`, `brand`, `toggle` | - | The container, the row in it, the logo with the burger, the place of the burger |
+    | `menu`, `nav`, `list` | - | The folded menu as a whole, the `<nav>`, the list of the items |
+    | `links` | `hover:text-link dark:hover:text-white` | An item of the menu |
+    | `linkActive` | - | Added to a link on the page that is open |
+    | `chevron`, `foldedHeading` | - | The chevron of an item, the title of an open panel in the folded menu |
+    | `panel` | - | Every panel |
+    | `dropdown` | `bg-background text-foreground md:shadow-lg` | A plain panel; the `md:` follows `breakpoint` |
+    | `megaMenu` | `bg-background text-foreground md:shadow-lg` | A mega panel, and every panel of the flyout |
+    | `columns`, `column` | - | The columns of a mega panel, each of them |
+    | `megaHeading` | `text-foreground/50` | The title of a column; `normal-case tracking-normal` writes it as typed |
+    | `dropdownLinks` | `hover:bg-black/10 hover:text-link dark:hover:bg-white/10 dark:hover:text-white` | A link in a panel |
+    | `linkIcon`, `linkText`, `linkDescription` | of the look | The parts of a link in a panel |
+    | `actions`, `action`, `darkMode`, `darkModeIcon` | - | The right side, a button of `actions`, the button of the theme and its icon |
+    | `pinned` | `bg-background md:bg-background/90 md:backdrop-blur-md` | Of a sticky header once the page is scrolled |
+    | `unpinned` | - | Of a sticky header at the top of the page |
+  </div>
+</div>
+
+The size of the words in the bar is `--yt-navbar-text`, a CSS variable of the header.
+
+### Slots
+
+`logo`, `actions`, `quick-actions`, `toggle-menu`, `folded-menu`, `top`, `bottom`, `bg`, and of an item with a `key`:
+`trigger-<key>`, `panel-<key>`, `panel-<key>-before`, `panel-<key>-after`.
+
+In Svelte they are snippets: `logo`, `actionsSlot`, `quickActions`, `toggleMenu`, `foldedMenu`, `top`, `bottom`, `bg`;
+`trigger(item, words)` and `panel(item, columns)` are called for every item, the second argument being the usual content;
+`renderIcon(name)` draws an icon.
+
+### State for your styles
+
+The header carries `data-menu-open` (and the class `expanded`) while the folded menu is open, `data-panel-open` while a panel is,
+and `data-pinned` (and the class `scroll`) once the page is scrolled:
+
+```astro
+<!-- A shadow once the page is scrolled, and the page dimmed under an open panel -->
+<WidgetNavbar isSticky classes={{ header: 'peer data-pinned:shadow-sm' }} />
+<div class="fixed inset-0 z-30 hidden bg-black/20 peer-data-panel-open:block"></div>
+```

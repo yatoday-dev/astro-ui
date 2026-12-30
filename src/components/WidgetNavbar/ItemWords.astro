@@ -1,0 +1,22 @@
+---
+/** The words of an item of the bar: what the site put into its slot, or its icon and its text. */
+import { Icon } from 'astro-icon/components';
+import type { ILink } from '../LinkColumns/types';
+
+export interface Props {
+  item: ILink & { trigger?: string };
+}
+
+const { trigger, icon, html, text } = Astro.props.item;
+---
+
+{
+  trigger ? (
+    <Fragment set:html={trigger} />
+  ) : (
+    <>
+      {icon && <Icon name={icon} class="me-1 size-4" aria-hidden="true" />}
+      {html ? <Fragment set:html={html} /> : text}
+    </>
+  )
+}

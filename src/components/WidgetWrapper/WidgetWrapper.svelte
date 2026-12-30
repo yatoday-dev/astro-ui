@@ -13,6 +13,8 @@
     isAfterContent = false,
     ref = $bindable(null),
     children,
+    before,
+    after,
     ...restProps
   }: SvelteWidgetWrapperProps = $props();
 </script>
@@ -27,10 +29,13 @@
     {/if}
   </div>
 
+  <!-- What goes over the full width, above the container and below it -->
+  {#if before}<div class="relative">{@render before()}</div>{/if}
+
   <!-- Content layer -->
   <div
     class={cn(
-      'relative mx-auto max-w-7xl 2xl:max-w-[96rem] px-4 md:px-6 lg:px-10 text-default',
+      'relative mx-auto max-w-7xl 2xl:max-w-screen-2xl px-4 md:px-6 lg:px-10 text-default',
       isAfterContent ? 'pt-6 md:pt-8 pb-12 md:pb-16 lg:pb-20' : 'py-12 md:py-16 lg:py-20',
       containerClass
     )}
@@ -38,4 +43,6 @@
   >
     {@render children?.()}
   </div>
+
+  {#if after}<div class="relative">{@render after()}</div>{/if}
 </svelte:element>

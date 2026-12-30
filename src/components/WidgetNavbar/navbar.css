@@ -1,0 +1,45 @@
+/*
+ * What the navbar needs beside its classes: the panels are shown and moved by the state the script writes, and by the pointer
+ * and the focus alone until it has run. In a layer, so that every class of a site wins over it.
+ */
+@layer components {
+  [data-yt-navbar] {
+    /* Where the bar ends, which is where the folded menu begins: measured when it opens */
+    --yt-navbar-bottom: 4.5rem;
+    /* The words of the bar; a site changes them here or by `classes.links` */
+    --yt-navbar-text: 0.9375rem;
+    --yt-navbar-tracking: 0.01rem;
+  }
+
+  html:has([data-yt-navbar-menu]:popover-open) {
+    overflow: hidden;
+  }
+
+  /* Until the script has run, and where it never does, the pointer and the focus open a panel by themselves */
+  [data-yt-navbar]:not([data-ready]) [data-yt-navbar-item]:is(:hover, :focus-within) > [data-yt-navbar-panel] {
+    display: block !important;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-panels='flyout'] [data-yt-navbar-panel][data-floating] {
+      translate: 0 0.375rem;
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        opacity 0.18s ease,
+        translate 0.18s ease,
+        display 0.18s allow-discrete;
+    }
+
+    [data-panels='flyout'] [data-yt-navbar-panel][data-floating][data-open] {
+      translate: 0 0;
+      opacity: 1;
+      pointer-events: auto;
+
+      @starting-style {
+        translate: 0 0.375rem;
+        opacity: 0;
+      }
+    }
+  }
+}

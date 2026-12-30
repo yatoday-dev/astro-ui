@@ -58,8 +58,8 @@ and smoothly **morphs** (width, height, and horizontal position) as the cursor
 moves between top-level items — the Stripe "one container that resizes" pattern —
 instead of each menu abruptly closing and the next one opening.
 
-It is a drop-in replacement for [WidgetNavbar](/docs/widget-navbar): the props,
-slots, and `links` shape are identical. Any top-level item with `links` becomes a
+It is [WidgetNavbar](/docs/widgetnavbar) with one thing changed (`panels="flyout"`): every prop,
+class and slot described there works here too. Any top-level item with `links` becomes a
 flyout panel. Items flagged `mega: true` render multi-column Stripe-style rows
 (icon tile + title + `description`); plain items render a single-column list.
 
@@ -151,7 +151,7 @@ resize.
 
 ## Sticky, theme toggle & slots
 
-Like [WidgetNavbar](/docs/widget-navbar), it supports `isSticky`,
+Like [WidgetNavbar](/docs/widgetnavbar), it supports `isSticky`,
 `showToggleTheme`, and the `logo` / `actions` slots.
 
 <Demo title="Sticky & ToggleTheme" class="bg-stripe h-[900px]">
@@ -200,38 +200,14 @@ import { Button } from '@yatoday/astro-ui/astro';
 
 ## Behavior & accessibility
 
-- **Desktop** interaction is JS-driven: hover or focus a trigger to open; moving
-  between triggers keeps the panel open and morphs it; a short close delay lets
-  the cursor cross the gap between a trigger and the panel without flicker.
-- **Keyboard**: triggers are focusable buttons with `aria-haspopup` /
-  `aria-expanded`; <kbd>Escape</kbd> and an outside click close the panel.
-- **Mobile** (`< md`) falls back to an always-expanded accordion and needs no JS.
-- Honors `prefers-reduced-motion` by collapsing the transitions.
-
-> Because the desktop panel animates open via script, the flyout requires
-> JavaScript on desktop. The mobile accordion works without it.
+- **Pointer**: an item opens its panel, the next one makes it grow into its own; a short delay lets the pointer cross the gap
+  between the bar and the panel. A touch or a press opens and closes it.
+- **Keyboard**: the items are buttons with `aria-expanded`, each followed by its panel; <kbd>Escape</kbd> closes the panel and
+  gives the focus back.
+- **Narrow screen**: the panels stand in the folded menu, open or closed (`foldedPanels`), with the titles of their columns.
+- `prefers-reduced-motion` is honoured: the panel then changes at once.
+- Until the script has run, and where it never does, the pointer and the focus open the panels by themselves.
 
 ## Props
 
-<div className="overflow-x-auto">
-  <div className="min-w-xl">
-    | Prop | Type | Default | Description |
-    |------|------|---------|---------|
-    | `position` | `center` \| `left` \| `right` | `center` | - |
-    | `links` | `Array` | `[]` | Array of [Link](/docs/types#link) items. A top-level item with `links` opens a flyout panel; add `mega: true` for multi-column Stripe rows. Leaf items accept `icon` and `description`. |
-    | `actions` | `Array` | `[]` | Array of [ToAction](/docs/types#toaction) components |
-    | `isSticky` | `boolean` | `false` | - |
-    | `isDark` | `boolean` | `false` | Adds the `dark` CSS class to the [WidgetWrapper](/docs/feature-widget-wrapper) |
-    | `showToggleTheme` | `boolean` | `false` | - |
-    | `scrollOffset` | `number` | `60` | How much do you need to scroll the page to apply `pinned` classes |
-    | `classes.header` | `string` | `` | CSS classes for the wrapper header container |
-    | `classes.container` | `string` | `max-w-7xl 2xl:max-w-[96rem] md:mx-auto` | CSS classes for the container |
-    | `classes.links` | `string` | `hover:text-link dark:hover:text-white` | Top-level link/trigger classes |
-    | `classes.dropdownLinks` | `string` | `hover:bg-black/10 hover:text-link dark:hover:text-white dark:hover:bg-white/10` | Leaf row hover classes |
-    | `classes.megaMenu` | `string` | `bg-background text-foreground md:shadow-lg` | The morphing flyout background |
-    | `classes.megaHeading` | `string` | `text-foreground/50` | Column headings |
-    | `classes.darkModeIcon` | `string` | - | - |
-    | `classes.pinned` | `string` | `bg-background md:bg-background/90 md:backdrop-blur-md` | Classes that will be applied when scrolling the page |
-    | `classes.unpinned` | `string` | - | Classes applied by default |
-  </div>
-</div>
+The props, classes and slots are those of [WidgetNavbar](/docs/widgetnavbar#props), `panels` aside.

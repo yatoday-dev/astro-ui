@@ -18,5 +18,9 @@ export type SvelteWidgetWrapperProps = WithElementRef<HTMLAttributes<HTMLElement
   WidgetWrapperProps & {
     ref?: HTMLElement | null;
     children?: Snippet;
+    /** Over the full width, above the container. */
+    before?: Snippet;
+    /** Over the full width, below the container. */
+    after?: Snippet;
     bg?: Snippet;
   };

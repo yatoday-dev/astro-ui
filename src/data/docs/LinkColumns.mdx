@@ -1,0 +1,89 @@
+---
+title: LinkColumns
+category: UI
+---
+
+import SourceLink from '~/playground/components/SourceLink.astro';
+import Demo from '~/playground/components/Demo.astro';
+import LinkColumns from '~/components/LinkColumns/LinkColumns.astro';
+
+export const columns = [
+  {
+    title: 'Windows',
+    href: '/#windows',
+    icon: 'tabler:window',
+    links: [
+      { text: 'PVC windows', href: '/#pvc', icon: 'tabler:window', description: 'Best price-to-insulation ratio' },
+      { text: 'Soundproof windows', href: '/#quiet', icon: 'tabler:ear', description: 'Acoustic glazing for busy streets' },
+    ],
+  },
+  {
+    title: 'Doors',
+    icon: 'tabler:door',
+    links: [
+      { text: 'Entrance doors', href: '/#entrance', icon: 'tabler:door', description: 'Secure, insulated front doors' },
+      { text: 'Sliding doors', href: '/#sliding', icon: 'tabler:arrows-horizontal', description: 'Space-saving glazing' },
+    ],
+  },
+];
+
+# LinkColumns
+
+<SourceLink name="LinkColumns" />
+
+Columns of links under their titles. The panels of [WidgetNavbar](/docs/widgetnavbar) and the columns of
+[WidgetFooter](/docs/widgetfooter) are drawn with it, and so can be whatever you put into a slot of theirs.
+
+The component draws the columns; how they stand is the class you give it.
+
+<Demo title="rows" class="p-6">
+  <LinkColumns columns={columns} class="grid gap-8 sm:grid-cols-2" />
+</Demo>
+
+<Demo title="tiles" class="p-6">
+  <LinkColumns columns={columns} look="tiles" class="grid gap-8 sm:grid-cols-2" />
+</Demo>
+
+<Demo title="text, with the titles written as typed" class="p-6">
+  <LinkColumns columns={columns} look="text" class="grid gap-8 sm:grid-cols-2" classes={{ heading: 'text-lg', icon: 'hidden' }} />
+</Demo>
+
+```astro
+---
+import { LinkColumns } from '@yatoday/astro-ui/astro';
+---
+
+<LinkColumns
+  look="tiles"
+  class="grid gap-8 sm:grid-cols-2"
+  columns={[
+    {
+      title: 'Windows',
+      href: '/windows/',
+      icon: 'tabler:window',
+      links: [{ text: 'PVC windows', href: '/windows/pvc/', icon: 'tabler:window', description: 'Best price' }],
+    },
+  ]}
+/>
+```
+
+## Props
+
+<div className="overflow-x-auto">
+  <div className="min-w-xl">
+    | Prop | Type | Default | Description |
+    |------|------|---------|---------|
+    | `columns` | `{ title, href, icon, links }[]` | `[]` | The columns; a title with `href` is a link |
+    | `look` | `rows` \| `tiles` \| `text` | `rows` | A small icon and the words; an icon on a tile, the words and the `description`; the words alone, as in a footer |
+    | `class` | `string` | - | The layout of the columns |
+    | `classes` | `object` | - | Of `column`, `heading`, `headingIcon`, `list`, `link`, `linkActive`, `icon`, `text`, `description`: a class replaces the colours of the part and wins over its geometry |
+  </div>
+</div>
+
+### A link
+
+`text` or `html` (the words as markup), `href`, `icon`, `description`, `ariaLabel`, `onclick`, `attrs` (any other attributes) and
+`active`. The link to the page that is open carries `aria-current="page"`, the class `link-active` and `classes.linkActive`;
+the address decides which one it is, with or without a slash at the end, unless `active` says so itself.
+
+In Svelte `renderIcon` is a snippet that draws an icon by its name.

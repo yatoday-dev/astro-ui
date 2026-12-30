@@ -6,6 +6,7 @@ category: Widget
 import SourceLink from '~/playground/components/SourceLink.astro';
 import Demo from '~/playground/components/Demo.astro';
 import WidgetFooter from '~/components/WidgetFooter/WidgetFooter.astro';
+import LinkColumns from '~/components/LinkColumns/LinkColumns.astro';
 
 export const socialLinks = [
   {ariaLabel: 'Whatsapp', icon: 'tabler:brand-whatsapp', href: '#'},
@@ -160,20 +161,62 @@ export const footerData = {
 ```
 
 
+## Anything in the footer
+
+The footer is the logo with what stands under it, the columns beside it and the last line. A slot replaces any of these or adds
+to them; more links, grouped the way you need, are [LinkColumns](/docs/linkcolumns).
+
+<Demo title="Sections of links above, one part to a line">
+  <WidgetFooter
+    links={footerData.links.slice(0, 2)}
+    classes={{ main: 'border-t border-border', brand: 'lg:col-span-6', column: 'lg:col-span-3' }}
+  >
+    <div slot="before-main" class="pt-12 pb-4">
+      <p class="pb-4 text-lg font-semibold">Everything we make</p>
+      <LinkColumns columns={footerData.links} look="text" class="grid grid-cols-2 gap-8 md:grid-cols-4" />
+    </div>
+    <p slot="subscribe" class="max-w-sm text-sm text-muted-foreground">Windows and doors made to measure since 1998.</p>
+    <Fragment slot="note">Written by a slot, <b>not</b> by a string</Fragment>
+  </WidgetFooter>
+</Demo>
+
+```astro
+<WidgetFooter links={[...]} classes={{ main: 'border-t', brand: 'lg:col-span-6', column: 'lg:col-span-3' }}>
+  <LinkColumns slot="before-main" columns={[...]} look="text" class="grid grid-cols-2 gap-8 md:grid-cols-4" />
+  <p slot="subscribe">Windows and doors made to measure since 1998.</p>
+  <Fragment slot="base" /> <!-- an empty slot: no last line at all -->
+</WidgetFooter>
+```
+
 ## Props
 
 <div className="overflow-x-auto">
   <div className="min-w-xl">
-    | Prop | Type | Default | Description | 
-    |------------|------------|------------|------------| 
-    | `socialLinks` | [Link](/docs/types#link) [] | `[]` | - |
-    | `secondaryLinks` | [Link](/docs/types#link) [] | `[]` | - |
-    | `links` | `Array` | `[]` | Array of [Link](/docs/types#link) items |
-    | `note` | `string` | - | - |
-    | `id` | `string` | - | Specify a unique id for the section |
+    | Prop | Type | Default | Description |
+    |------------|------------|------------|------------|
+    | `links` | `{ title, href, icon, links }[]` | `[]` | The columns, each with its [links](/docs/linkcolumns#a-link) |
+    | `secondaryLinks` | `ILink[]` | `[]` | A line of links under the logo |
+    | `socialLinks` | `ILink[]` | `[]` | The icons of the last line |
+    | `note` | `string` | - | The words of the last line |
+    | `homeHref` | `string` | `/<language>/` | Where the logo leads |
     | `isDark` | `boolean` | `false` | Adds the `dark` CSS class to the [WidgetWrapper](/docs/feature-widget-wrapper) |
     | `bg` | `string` | - | Set background element |
     | `as` | `string` | `footer` | HTML tag name for the wrapper |
-    | `classes.container` | `string` | - | CSS classes for the [WidgetWrapper](/docs/feature-widget-wrapper) container |
+    | `classes` | `object` | - | See below |
   </div>
 </div>
+
+The words of the links and the note may hold markup, so never put there what a visitor typed. Any other attribute goes to the
+`<footer>`.
+
+### Classes
+
+A class you give replaces the colours of its part and wins over its geometry: `container`, `main` (the grid of 12 columns),
+`brand`, `logo`, `secondary`, `secondaryLink`, `column`, `heading`, `list`, `link`, `linkActive`, `linkIcon`, `base` (the last
+line), `social`, `socialLink`, `socialIcon`, `note`.
+
+### Slots
+
+`top` and `bottom` (over the full width), `before-main` and `after-main`, `brand` or its parts `logo` and `subscribe`, `columns`,
+`base` or its parts `social` and `note`, `bg`. In Svelte they are snippets: `beforeMain`, `afterMain`, `noteSlot`, the others by
+the same names.

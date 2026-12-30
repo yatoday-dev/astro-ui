@@ -1,0 +1,60 @@
+---
+/**
+ * Columns of links under their titles: the panels of the navbar, its folded menu and the footer are all drawn with it, and
+ * so is whatever a site puts into a slot of theirs.
+ */
+import type { LinkColumnsProps as Props } from './types';
+import { Icon } from 'astro-icon/components';
+import { cn, isCurrentPath } from '../../utils';
+import { linkColumnsClasses } from './theme-variants';
+
+const { columns = [], look = 'rows', class: className, classes = {}, ...rest } = Astro.props;
+
+const part = linkColumnsClasses(look, classes, cn);
+const { pathname } = Astro.url;
+---
+
+<div class={cn(className)} {...rest}>
+  {
+    columns.map(({ title, href, icon, links = [] }) => {
+      const Heading = href ? 'a' : 'p';
+
+      return (
+        <div class={part.column}>
+          {title && (
+            <Heading href={href} class={cn(href && 'hover:text-link', part.heading)}>
+              {icon && <Icon name={icon} class={part.headingIcon} aria-hidden="true" />}
+              {title}
+            </Heading>
+          )}
+          {links.length > 0 && (
+            <ul class={part.list}>
+              {links.map((link) => {
+                const isCurrent = link.active ?? isCurrentPath(link.href, pathname);
+
+                return (
+                  <li>
+                    <a
+                      href={link.href}
+                      aria-label={link.ariaLabel}
+                      aria-current={isCurrent ? 'page' : undefined}
+                      onclick={link.onclick}
+                      class={cn(part.link, isCurrent && ['link-active', part.linkActive])}
+                      {...link.attrs}
+                    >
+                      {link.icon && <Icon name={link.icon} class={part.icon} aria-hidden="true" />}
+                      <span class="flex min-w-0 flex-col">
+                        <span class={part.text}>{link.html ? <Fragment set:html={link.html} /> : link.text}</span>
+                        {link.description && <span class={part.description}>{link.description}</span>}
+                      </span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      );
+    })
+  }
+</div>

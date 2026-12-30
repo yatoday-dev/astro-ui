@@ -389,53 +389,71 @@ Hero slider with multiple slides.
 ---
 
 #### WidgetNavbar
-Navigation bar with menu links, actions, and theme toggle.
+The header of a site: logo, menu and actions in a row that folds into a menu behind the burger. Universal by composition: a
+site changes any part with `classes`, any word with `labels`, and puts anything into any region or panel with a slot.
+**Never write a header of your own and never add a prop for one site: use a slot.**
 
 ```astro
 <WidgetNavbar
   isSticky
-  showToggleTheme
+  breakpoint="lg"
+  foldedPanels="closed"
   links={[
     { text: 'Home', href: '/' },
-    { text: 'Products', href: '/products', links: [
-      { text: 'Category 1', href: '/products/cat1' },
-      { text: 'Category 2', href: '/products/cat2' }
-    ]}
+    { text: 'Products', key: 'products', href: '/products/', split: true, mega: true, links: [
+      { text: 'Windows', links: [{ text: 'PVC', href: '/products/pvc/', icon: 'tabler:window', description: 'Best price' }] }
+    ]},
+    { text: 'Offer', key: 'offer' }
   ]}
-  actions={[
-    { text: 'Contact', href: '/contact', variant: 'primary' }
-  ]}
-/>
+  classes={{ links: 'text-muted-foreground hover:text-foreground', megaHeading: 'normal-case tracking-normal' }}
+>
+  <a slot="logo" href="/">Logo</a>
+  <p slot="panel-products-after">Under the columns of «Products»</p>
+  <div slot="panel-offer">Anything: a picture, a form, a component</div>
+</WidgetNavbar>
 ```
 
 | Prop | Type | Description |
 |------|------|-------------|
-| `links` | `IMenuLink[]` | Navigation links (supports nesting) |
+| `links` | `IMenuLink[]` | Items; `links` makes a panel, `mega` makes them columns, `split` keeps the words a link, `key` names the item's slots, `look` and `width` change its panel |
 | `actions` | `ToAction[]` | Action buttons |
-| `isSticky` | `boolean` | Sticky header |
-| `isDark` | `boolean` | Dark variant |
-| `showToggleTheme` | `boolean` | Show dark mode toggle |
-| `breakpoint` | `'sm' \| 'md' \| 'lg' \| 'xl'` | Width from which the links are laid out in a row; below it they fold into the burger (default `md`) |
+| `isSticky`, `scrollOffset` | `boolean`, `number` | Sticky header, and where it takes `classes.pinned` |
+| `breakpoint` | `'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl'` | Width from which the links are laid out in a row (default `md`) |
+| `foldedPanels` | `'open' \| 'closed'` | Panels in the folded menu: all open, or each by a press |
+| `labels` | `{ nav, toggle, theme, panel }` | Words for screen readers, in the language of the page |
+| `classes` | by part | Replace the colours of a part and win over its geometry; the parts are listed in the docs |
+
+Slots: `logo`, `actions`, `quick-actions`, `toggle-menu`, `folded-menu`, `top`, `bottom`, `bg`, `trigger-<key>`, `panel-<key>`,
+`panel-<key>-before`, `panel-<key>-after`.
+
+---
+
+#### WidgetNavbarFlyout
+`WidgetNavbar` whose items share one panel that moves and changes its size from item to item. The same props, classes and slots.
+
+---
+
+#### LinkColumns
+Columns of links under their titles, for a panel of the navbar, a footer or a page. `look`: `rows`, `tiles`, `text`.
+
+```astro
+<LinkColumns look="text" class="grid grid-cols-4 gap-8" columns={[{ title: 'Company', links: [{ text: 'About', href: '/about/' }] }]} />
+```
 
 ---
 
 #### WidgetFooter
-Footer section with links, social links, and branding.
+The logo with what stands under it, columns of links, the last line. Any part takes `classes` or a slot: `top`, `bottom`,
+`before-main`, `after-main`, `brand`, `logo`, `subscribe`, `columns`, `base`, `social`, `note`, `bg`.
 
 ```astro
 <WidgetFooter
-  theme="dark"
-  links={[
-    { title: 'Company', links: [
-      { text: 'About', href: '/about' },
-      { text: 'Careers', href: '/careers' }
-    ]}
-  ]}
-  socialLinks={[
-    { icon: 'tabler:brand-twitter', href: 'https://twitter.com/...' }
-  ]}
+  links={[{ title: 'Company', links: [{ text: 'About', href: '/about/' }, { text: 'Careers', href: '/careers/' }] }]}
+  socialLinks={[{ icon: 'tabler:brand-twitter', href: 'https://twitter.com/...', ariaLabel: 'Twitter' }]}
   note="© 2024 Company. All rights reserved."
-/>
+>
+  <LinkColumns slot="before-main" look="text" class="grid grid-cols-4 gap-8" columns={[...]} />
+</WidgetFooter>
 ```
 
 ---
@@ -1096,7 +1114,8 @@ npm run test:coverage # Coverage report
 | `Button` | Actions, links, CTAs |
 | `Card1` / `Card2` | Feature cards, content cards |
 | `WidgetHero1` | Hero sections |
-| `WidgetNavbar` | Navigation header |
+| `WidgetNavbar` / `WidgetNavbarFlyout` | Navigation header |
+| `LinkColumns` | Columns of links, in a panel or a footer |
 | `WidgetFooter` | Page footer |
 | `WidgetContent` | Content sections with image |
 | `WidgetFeaturesCard` | Feature grids |
