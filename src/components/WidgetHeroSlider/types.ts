@@ -1,5 +1,6 @@
 import type { WidgetWrapperProps, SvelteWidgetWrapperProps } from '../WidgetWrapper/types';
 import type { HeroSectionProps } from '../HeroSection/types';
+import type { SliderLabels } from '../SwiperSlider/types';
 
 export type WidgetHeroSliderProps = {
   items?: HeroSectionProps[];
@@ -7,6 +8,7 @@ export type WidgetHeroSliderProps = {
   isAfterContent?: boolean;
   withPagination?: boolean;
   withNavigation?: boolean;
+  labels?: SliderLabels;
 } & WidgetWrapperProps;
 
 export type SvelteWidgetHeroSliderProps = {
@@ -15,4 +17,5 @@ export type SvelteWidgetHeroSliderProps = {
   isAfterContent?: boolean;
   withPagination?: boolean;
   withNavigation?: boolean;
+  labels?: SliderLabels;
 } & SvelteWidgetWrapperProps;

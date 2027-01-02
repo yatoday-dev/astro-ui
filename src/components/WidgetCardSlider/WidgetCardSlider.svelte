@@ -19,6 +19,8 @@
     isDark = false,
     bg,
     classes = {},
+    labels,
+    breakpoints,
     ref = $bindable(null),
     ...rest
   }: SvelteWidgetCardSliderProps = $props();
@@ -43,9 +45,9 @@
   />
 
   {#if items}
-    <SwiperSlider {id} {withNavigation}>
+    <SwiperSlider {id} {withNavigation} {labels} {breakpoints} classes={{ swiper: classes?.swiper as string, button: classes?.button as string }}>
       {#each items as item}
-        <swiper-slide>
+        <swiper-slide class={classes?.slide as string}>
           <Component {...item} />
         </swiper-slide>
       {/each}

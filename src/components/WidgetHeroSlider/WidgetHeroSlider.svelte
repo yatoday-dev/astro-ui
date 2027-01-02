@@ -4,6 +4,7 @@
   import { onMount } from 'svelte';
   import WidgetWrapper from '../WidgetWrapper/WidgetWrapper.svelte';
   import HeroSection from '../HeroSection/HeroSection.svelte';
+  import { sliderA11y, sliderLabels } from '../SwiperSlider/labels';
 
   let {
     items = [],
@@ -15,9 +16,12 @@
     isDark = false,
     classes = {},
     bg,
+    labels,
     ref = $bindable(null),
     ...rest
   }: SvelteWidgetHeroSliderProps = $props();
+
+  const words = $derived(sliderLabels(labels));
 
   onMount(async () => {
     const { register } = await import('swiper/element/bundle');
@@ -136,6 +140,7 @@
             prevEl: `#btn-prev-${id}`,
           })
         : false}
+      a11y={sliderA11y(words)}
       breakpoints={JSON.stringify({
         640: {
           centeredSlides: false,
@@ -158,13 +163,15 @@
       <button
         type="button"
         id={`btn-prev-${id}`}
-        aria-label="Previous slide"
+        aria-label={words.prev}
+        title={words.prev}
         class="btn-navigation btn-prev hidden lg:block cursor-pointer absolute z-10 w-10 h-10 bg-transparent border-2 border-white rounded-full shadow-sm transition-opacity opacity-20 hover:opacity-100 group-hover:opacity-100"
       ></button>
       <button
         type="button"
         id={`btn-next-${id}`}
-        aria-label="Next slide"
+        aria-label={words.next}
+        title={words.next}
         class="btn-navigation btn-next hidden lg:block cursor-pointer absolute z-10 w-10 h-10 bg-transparent border-2 border-white rounded-full shadow-sm transition-opacity opacity-20 hover:opacity-100 group-hover:opacity-100"
       ></button>
     {/if}

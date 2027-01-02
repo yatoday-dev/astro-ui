@@ -3,6 +3,7 @@ import type { WidgetCardSliderProps as Props } from './types';
 import type { Card1Props } from '../Card1/types';
 import type { Card2Props } from '../Card2/types';
 import type { Card3Props } from '../Card3/types';
+import type { Card5Props } from '../Card5/types';
 import Card1 from '../Card1/Card1.astro';
 import Headline from '../Headline/Headline.astro';
 import WidgetWrapper from '../WidgetWrapper/WidgetWrapper.astro';
@@ -17,13 +18,14 @@ const {
   position = 'center',
   asHeader = 'h2',
   asSubtitle = 'p',
-  items = [] as Card1Props[] | Card2Props[] | Card3Props[],
+  items = [] as Card1Props[] | Card2Props[] | Card3Props[] | Card5Props[],
   isAfterContent = false,
 
   id = (Math.random() + 1).toString(36).substring(7),
   withNavigation = true,
   isDark = false,
   bg = await Astro.slots.render('bg'),
+  class: className,
   classes = {},
   ...rest
 } = Astro.props;
@@ -35,7 +37,8 @@ const Component = via;
   id={id}
   isDark={isDark}
   bg={bg}
-  containerClass={`${isAfterContent ? 'pt-0 md:pt-0 lg:pt-0' : ''} ${classes?.container}`}
+  class={className}
+  containerClass={`${isAfterContent ? 'pt-0 md:pt-0 lg:pt-0' : ''} ${classes?.container ?? ''}`}
 >
   <Headline
     title={title}
@@ -49,9 +52,14 @@ const Component = via;
 
   {
     items && (
-      <SwiperSlider id={id} withNavigation={withNavigation} {...rest}>
+      <SwiperSlider
+        id={id}
+        withNavigation={withNavigation}
+        classes={{ swiper: classes?.swiper as string, button: classes?.button as string }}
+        {...rest}
+      >
         {items.map((item) => (
-          <swiper-slide>
+          <swiper-slide class={classes?.slide as string}>
             <Component {...item} />
           </swiper-slide>
         ))}

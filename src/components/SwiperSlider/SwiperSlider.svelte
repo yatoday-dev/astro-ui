@@ -1,14 +1,25 @@
 <script lang="ts">
   import type { SvelteSwiperSliderProps } from './types';
   import { cn } from '../../utils';
+  import { sliderA11y, sliderLabels } from './labels';
   import { onMount } from 'svelte';
 
   let {
     id = (Math.random() + 1).toString(36).substring(7),
     withNavigation = true,
     classes = {},
+    breakpoints,
+    labels,
     children,
   }: SvelteSwiperSliderProps = $props();
+
+  const words = $derived(sliderLabels(labels));
+
+  const DEFAULT_BREAKPOINTS = JSON.stringify({
+    640: { slidesPerView: 2, centeredSlides: false, spaceBetween: 20 },
+    768: { slidesPerView: 3, centeredSlides: false, spaceBetween: 20 },
+    1024: { slidesPerView: 4, centeredSlides: false, spaceBetween: 20 },
+  });
 
   onMount(async () => {
     const { register } = await import('swiper/element/bundle');
@@ -29,23 +40,8 @@
           prevEl: `#btn-prev-${id}`,
         })
       : false}
-    breakpoints={JSON.stringify({
-      640: {
-        slidesPerView: 2,
-        centeredSlides: false,
-        spaceBetween: 20,
-      },
-      768: {
-        slidesPerView: 3,
-        centeredSlides: false,
-        spaceBetween: 20,
-      },
-      1024: {
-        slidesPerView: 4,
-        centeredSlides: false,
-        spaceBetween: 20,
-      },
-    })}
+    a11y={sliderA11y(words)}
+    breakpoints={breakpoints ?? DEFAULT_BREAKPOINTS}
   >
     {#if children}
       {@render children()}
@@ -56,14 +52,18 @@
     <button
       type="button"
       id={`btn-prev-${id}`}
-      class="btn-shadow hidden md:flex items-center justify-center cursor-pointer absolute -left-5 top-1/2 -translate-y-1/2 z-10 w-12 h-12 bg-white text-black rounded-full transition-opacity opacity-0"
+      aria-label={words.prev}
+      title={words.prev}
+      class={cn('btn-shadow hidden md:flex items-center justify-center cursor-pointer absolute -left-5 top-1/2 -translate-y-1/2 z-10 w-12 h-12 bg-white text-black rounded-full transition-opacity opacity-0', classes?.button)}
     >
       <span class="w-7 h-7">‹</span>
     </button>
     <button
       type="button"
       id={`btn-next-${id}`}
-      class="btn-shadow hidden md:flex items-center justify-center cursor-pointer absolute -right-5 top-1/2 -translate-y-1/2 z-10 w-12 h-12 bg-white text-black rounded-full transition-opacity"
+      aria-label={words.next}
+      title={words.next}
+      class={cn('btn-shadow hidden md:flex items-center justify-center cursor-pointer absolute -right-5 top-1/2 -translate-y-1/2 z-10 w-12 h-12 bg-white text-black rounded-full transition-opacity', classes?.button)}
     >
       <span class="w-7 h-7">›</span>
     </button>

@@ -4,6 +4,7 @@ import type { HeroSectionProps } from '../HeroSection/types';
 import { cn } from '../../utils';
 import WidgetWrapper from '../WidgetWrapper/WidgetWrapper.astro';
 import HeroSection from '../HeroSection/HeroSection.astro';
+import { sliderA11y, sliderLabels } from '../SwiperSlider/labels';
 
 const {
   items = [] as HeroSectionProps[],
@@ -16,8 +17,11 @@ const {
   isDark = false,
   classes = {},
   bg = await Astro.slots.render('bg'),
+  labels,
   ...rest
 } = Astro.props;
+
+const words = sliderLabels(labels);
 ---
 
 <style>
@@ -140,13 +144,7 @@ const {
             prevEl: `#btn-prev-${id}`,
           })
         : false}
-      a11y={JSON.stringify({
-        enabled: true,
-        prevSlideMessage: 'Previous slide',
-        nextSlideMessage: 'Next slide',
-        firstSlideMessage: 'This is the first slide',
-        lastSlideMessage: 'This is the last slide',
-      })}
+      a11y={sliderA11y(words)}
       breakpoints={JSON.stringify({
         // 640: sm
         // 768: sm
@@ -182,15 +180,15 @@ const {
             type="button"
             id={`btn-prev-${id}`}
             class="btn-navigation btn-prev hidden lg:block cursor-pointer absolute z-10 w-10 h-10 bg-transparent border-2 border-white rounded-full shadow-sm transition-opacity opacity-20 hover:opacity-100 group-hover:opacity-100"
-            aria-label="Previous slide"
-            title="Previous slide"
+            aria-label={words.prev}
+            title={words.prev}
           />
           <button
             type="button"
             id={`btn-next-${id}`}
             class="btn-navigation btn-next hidden lg:block cursor-pointer absolute z-10 w-10 h-10 bg-transparent border-2 border-white rounded-full shadow-sm transition-opacity opacity-20 hover:opacity-100 group-hover:opacity-100"
-            aria-label="Next slide"
-            title="Next slide"
+            aria-label={words.next}
+            title={words.next}
           />
         </Fragment>
       )

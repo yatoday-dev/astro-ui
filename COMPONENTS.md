@@ -144,6 +144,7 @@ Scroll-to-top button that appears after scrolling.
 |------|------|---------|-------------|
 | `scrollOffset` | `number` | `300` | Scroll distance before showing |
 | `selector` | `string` | - | Target element selector |
+| `label` | `string` | `'Back to top'` | Name and tooltip, in the language of the page |
 
 ---
 
@@ -627,6 +628,10 @@ Card slider widget with Swiper.
 />
 ```
 
+`via` is the card of the slides: Card1 by default, Card2, Card3, or Card5 for testimonials. `class` is for the section,
+`classes`: `container`, `headline.{container,title,subtitle,tagline}`, `swiper`, `slide`, `button` (both arrows). `labels` and `breakpoints` are
+those of SwiperSlider.
+
 ---
 
 #### PhotoSwipeLightbox
@@ -990,6 +995,26 @@ Swiper web component ignores `<div class="swiper-slide">`).
   <swiper-slide>Slide 2</swiper-slide>
 </SwiperSlider>
 ```
+
+`classes.swiper` is for the row of slides, `classes.button` for both arrows.
+
+Its words are English by default; a page in another language passes its own. WidgetCardSlider, WidgetSwiperPhotoSlider
+and WidgetHeroSlider take the same `labels`:
+
+```astro
+<SwiperSlider
+  labels={{
+    prev: 'Diapositiva anterior',
+    next: 'Diapositiva siguiente',
+    first: 'Esta es la primera diapositiva',
+    last: 'Esta es la última diapositiva',
+  }}
+>
+```
+
+Until Swiper loads, the slides are plain blocks one under another, and the page jumps when they become a row. To avoid
+it, give the slider `classes={{ swiper: 'flex overflow-hidden' }}` and the slides the widths of `breakpoints`
+(`shrink-0 w-full lg:w-1/3`), with `spaceBetween: 0` and the gap as padding of the slides.
 
 ---
 

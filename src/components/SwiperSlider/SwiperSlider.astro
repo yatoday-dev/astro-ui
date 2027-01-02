@@ -1,14 +1,18 @@
 ---
 import type { SwiperSliderProps as Props } from './types';
 import { cn } from '../../utils';
+import { sliderA11y, sliderLabels } from './labels';
 import { Icon } from 'astro-icon/components';
 
 const {
   id = (Math.random() + 1).toString(36).substring(7),
   withNavigation = true,
   classes = {},
+  labels,
   ...rest
 } = Astro.props;
+
+const words = sliderLabels(labels);
 ---
 
 <div class="relative">
@@ -24,13 +28,7 @@ const {
           prevEl: `#btn-prev-${id}`,
         })
       : false}
-    a11y={JSON.stringify({
-      enabled: true,
-      prevSlideMessage: 'Previous slide',
-      nextSlideMessage: 'Next slide',
-      firstSlideMessage: 'This is the first slide',
-      lastSlideMessage: 'This is the last slide',
-    })}
+    a11y={sliderA11y(words)}
     breakpoints={JSON.stringify({
       // 640: sm
       // 768: sm
@@ -64,18 +62,24 @@ const {
         <button
           type="button"
           id={`btn-prev-${id}`}
-          class="btn-shadow hidden md:flex items-center justify-center cursor-pointer absolute -left-5 top-1/2 -translate-y-1/2 z-10 w-12 h-12 bg-white text-black rounded-full transition-opacity opacity-0"
-          aria-label="Previous slide"
-          title="Previous slide"
+          class={cn(
+            'btn-shadow hidden md:flex items-center justify-center cursor-pointer absolute -left-5 top-1/2 -translate-y-1/2 z-10 w-12 h-12 bg-white text-black rounded-full transition-opacity opacity-0',
+            classes?.button
+          )}
+          aria-label={words.prev}
+          title={words.prev}
         >
           <Icon name="tabler:chevron-left" class="w-7 h-7" />
         </button>
         <button
           type="button"
           id={`btn-next-${id}`}
-          class="btn-shadow hidden md:flex items-center justify-center cursor-pointer absolute -right-5 top-1/2 -translate-y-1/2 z-10 w-12 h-12 bg-white text-black rounded-full transition-opacity "
-          aria-label="Next slide"
-          title="Next slide"
+          class={cn(
+            'btn-shadow hidden md:flex items-center justify-center cursor-pointer absolute -right-5 top-1/2 -translate-y-1/2 z-10 w-12 h-12 bg-white text-black rounded-full transition-opacity',
+            classes?.button
+          )}
+          aria-label={words.next}
+          title={words.next}
         >
           <Icon name="tabler:chevron-right" class="w-7 h-7" />
         </button>

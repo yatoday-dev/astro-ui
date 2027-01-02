@@ -5,6 +5,7 @@
   let {
     selector = '#header',
     scrollOffset = 450,
+    label = 'Back to top',
     iconSlot,
   }: SvelteBackToTopButtonProps = $props();
 
@@ -105,7 +106,8 @@
   bind:this={buttonRef}
   type="button"
   class="btn-scroll-top text-card-foreground {showButton ? 'show' : ''}"
-  aria-label="Back to top"
+  aria-label={label}
+  title={label}
   data-yt-scroll
   data-yt-scroll-offset={scrollOffset}
   data-yt-scroll-selector={selector}
