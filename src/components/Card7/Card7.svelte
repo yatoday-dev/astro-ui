@@ -22,17 +22,23 @@
     title: titleClass = '',
     description: descriptionClass = '',
     icon: iconClass = '',
+    inner: innerClass = '',
+    content: contentClass = '',
   } = classes;
 
   const DefaultIcon = 'tabler:chevron-right';
 </script>
 
 <Card0 {as} classes={{ container: cn('flex flex-row p-0', containerClass) }} bind:ref {...restProps}>
-  <div class="flex items-center relative">
-    <div class={cn('flex flex-col gap-3 justify-between h-full p-4', callToAction && 'border-r dark:border-white/10 border-black/10')}>
+  <div class={cn('flex items-center relative', innerClass)}>
+    <div class={cn('flex flex-col gap-3 justify-between h-full p-4', callToAction && 'border-r dark:border-white/10 border-black/10', contentClass)}>
       {#if title}
         {#if callToAction}
-          <a href={callToAction.href} class="flex items-center">
+          <a
+            href={callToAction.href}
+            class="flex items-center"
+            {...(callToAction.target ? { target: callToAction.target, rel: callToAction.rel ?? 'noopener noreferrer' } : {})}
+          >
             <svelte:element this={asHeader} class={cn('text-lg md:text-xl font-bold', titleClass)}>
               {title}
             </svelte:element>

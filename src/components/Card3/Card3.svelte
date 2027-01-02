@@ -35,6 +35,7 @@
     imageLayout = 'cover',
     action: actionClass = '',
     badge: badgeClass = 'top-2 left-2',
+    inner: innerClass = '',
   } = classes as {
     imageLayout?: 'fixed' | 'constrained' | 'fullWidth' | 'cover' | 'responsive' | 'contained';
   } & Record<string, string>;
@@ -124,7 +125,7 @@
     {/if}
   {/snippet}
 
-  <div class="flex items-start gap-2">
+  <div class={cn('flex items-start gap-2', innerClass)}>
     <div>
       <svelte:element this={asHeader} class={cn('text-lg md:text-xl font-bold', titleClass)}>
         {title}

@@ -3,6 +3,7 @@ import type { WidgetSteps1Props as Props } from './types';
 import WidgetWrapper from '../WidgetWrapper/WidgetWrapper.astro';
 import Headline from '../Headline/Headline.astro';
 import Button from '../Button/Button.astro';
+import ItemGrid0 from '../ItemGrid0/ItemGrid0.astro';
 import { Icon } from 'astro-icon/components';
 import { cn } from '../../utils';
 
@@ -12,6 +13,8 @@ const {
   tagline,
   callToAction = await Astro.slots.render('callToAction'),
   items = [],
+  columns,
+  position = columns ? 'left' : 'center',
   isReversed = false,
   isAfterContent = false,
   asHeader = 'h2',
@@ -19,27 +22,41 @@ const {
 
   id,
   isDark = false,
+  class: className,
   classes = {},
   bg = await Astro.slots.render('bg'),
 } = Astro.props;
+
+const ListTag = columns ? ItemGrid0 : 'ul';
+const listProps = columns
+  ? { as: 'ol' as const, columns, class: cn('gap-8', classes?.list) }
+  : { class: cn('space-y-10', classes?.list) };
 ---
 
 <WidgetWrapper
   id={id}
   isDark={isDark}
+  class={className}
   containerClass={`${isAfterContent ? 'pt-0 md:pt-0 lg:pt-0' : ''}  ${classes?.container ?? ''}`}
   bg={bg}
 >
-  <div class={`flex flex-col gap-8 md:gap-12 md:flex-row ${isReversed ? 'md:flex-row-reverse' : ''}`}>
-    <div class={`w-full lg:w-1/2 gap-8 md:gap-12 ${isReversed ? 'lg:ml-16 md:ml-8 ml-0' : 'lg:mr-16 md:mr-8 mr-0'}`}>
+  <div
+    class:list={[!columns && `flex flex-col gap-8 md:gap-12 md:flex-row ${isReversed ? 'md:flex-row-reverse' : ''}`]}
+  >
+    <div
+      class:list={[
+        !columns && `w-full lg:w-1/2 gap-8 md:gap-12 ${isReversed ? 'lg:ml-16 md:ml-8 ml-0' : 'lg:mr-16 md:mr-8 mr-0'}`,
+      ]}
+    >
       <Headline
         title={title}
         subtitle={subtitle}
         tagline={tagline}
         as={asHeader}
         asSubtitle={asSubtitle}
+        position={position}
         classes={{
-          container: 'text-left rtl:text-right',
+          container: columns ? '' : 'text-left rtl:text-right',
           title: 'text-3xl lg:text-4xl',
           ...((classes?.headline as object) ?? {}),
         }}
@@ -55,13 +72,13 @@ const {
         }
       </div>
     </div>
-    <div class="w-full lg:w-1/2 px-0">
-      <ul class="space-y-10">
+    <div class:list={[!columns && 'w-full lg:w-1/2 px-0']}>
+      <ListTag {...listProps}>
         {
           items && items.length
             ? items.map(({ title, description, icon, href }, index) => (
-                <li class="flex md:-mx-4">
-                  <div class="pr-4 sm:pl-4 rtl:pr-0 rtl:pl-4 rtl:sm:pl-0 rtl:sm:pr-4">
+                <li class={cn(columns ? 'flex flex-col items-start gap-5' : 'flex md:-mx-4', classes?.item)}>
+                  <div class:list={[!columns && 'pr-4 sm:pl-4 rtl:pr-0 rtl:pl-4 rtl:sm:pl-0 rtl:sm:pr-4']}>
                     <span
                       class={cn(
                         'flex w-16 h-16 mx-auto items-center justify-center text-2xl font-bold rounded-full',
@@ -71,7 +88,7 @@ const {
                       {icon ? <Icon name={icon} class="w-6 h-6 icon-bold" /> : index + 1}
                     </span>
                   </div>
-                  <div class="pl-4 rtl:pl-0 rtl:pr-4">
+                  <div class:list={[!columns && 'pl-4 rtl:pl-0 rtl:pr-4']}>
                     <h3
                       class={cn('mb-3 text-xl font-semibold font-heading', classes?.itemTitle || '')}
                       set:html={title}
@@ -83,14 +100,15 @@ const {
                         set:html={description}
                       />
                     ) : (
-                      <p class={classes?.itemDescription || ''} set:html={description} />
+                      <p class={cn(classes?.itemDescription)} set:html={description} />
                     )}
                   </div>
                 </li>
               ))
             : ''
         }
-      </ul>
+      </ListTag>
+      <slot name="after-items" />
     </div>
   </div>
 </WidgetWrapper>

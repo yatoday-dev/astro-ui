@@ -16,6 +16,7 @@
     image,
     author,
     authorDescription,
+    quotes = ['« ', ' »'],
     classes = {},
     ref = $bindable(null),
     children,
@@ -28,6 +29,10 @@
     title: titleClass = '',
     description: descriptionClass = 'text-muted-foreground',
     icon: iconClass = '',
+    divider: dividerClass = '',
+    footer: footerClass = '',
+    author: authorClass = '',
+    authorDescription: authorDescriptionClass = '',
   } = classes;
 </script>
 
@@ -40,16 +45,16 @@
   {#if description}
     <blockquote class="flex-auto">
       <p class={descriptionClass}>
-        &laquo; {@html description} &raquo;
+        {quotes ? quotes[0] : ''}{@html description}{quotes ? quotes[1] : ''}
       </p>
     </blockquote>
   {/if}
 
   {@render children?.()}
 
-  <hr class="border border-input my-4" />
+  <hr class={cn('border border-input my-4', dividerClass)} />
 
-  <div class="flex items-center justify-between">
+  <div class={cn('flex items-center justify-between', footerClass)}>
     <div class="flex items-center gap-3">
       {#if iconSlot}
         <div class="flex-none w-10">
@@ -83,11 +88,11 @@
       <div class="grow">
         {#if author}
           <div class="inline-grid">
-            <p class="text-base font-semibold truncate">{author}</p>
+            <p class={cn('text-base font-semibold truncate', authorClass)}>{author}</p>
           </div>
         {/if}
         {#if authorDescription}
-          <p class="text-xs text-muted-foreground">{authorDescription}</p>
+          <p class={cn('text-xs text-muted-foreground', authorDescriptionClass)}>{authorDescription}</p>
         {/if}
       </div>
     </div>

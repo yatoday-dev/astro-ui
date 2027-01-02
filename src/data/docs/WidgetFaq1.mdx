@@ -99,6 +99,58 @@ import { WidgetFaq1 } from '@yatoday/astro-ui/astro';
 />
 ```
 
+## Own Type And Spacing
+
+Every part takes classes, merged over the defaults. The names are the same in WidgetFaq1, WidgetFaq2 and WidgetFaq3.
+
+<Demo title="">
+  <WidgetFaq1
+    title="Large type"
+    position="left"
+    schema={false}
+    classes={{
+      list: 'gap-x-16 gap-y-10',
+      item: 'justify-start',
+      title: 'text-xl md:text-2xl',
+      description: 'mt-2 text-base md:text-lg',
+    }}
+    items={[
+      {
+        title: 'How do I book?',
+        description: 'Write to us and pick a time.',
+      },
+      {
+        title: 'Can I move my visit?',
+        description: 'Yes, up to a day before.',
+      },
+    ]}
+  />
+</Demo>
+
+```astro
+<WidgetFaq1
+  title="Large type"
+  position="left"
+  schema={false}
+  classes={{
+    list: 'gap-x-16 gap-y-10',
+    item: 'justify-start',
+    title: 'text-xl md:text-2xl',
+    description: 'mt-2 text-base md:text-lg',
+  }}
+  items={[
+    {
+      title: 'How do I book?',
+      description: 'Write to us and pick a time.',
+    },
+    {
+      title: 'Can I move my visit?',
+      description: 'Yes, up to a day before.',
+    },
+  ]}
+/>
+```
+
 ## Props
 
 <div className="overflow-x-auto">
@@ -113,11 +165,19 @@ import { WidgetFaq1 } from '@yatoday/astro-ui/astro';
     | `icon` | `string` | - | Default icon for all items. Can be overridden per item |
     | `columns` | `number` | `2` | Number of columns in the grid. From 1 to 4 |
     | `items` | `Array` | `[]` | Array of [Card4](/docs/feature-card-4) components |
+    | `schema` | `boolean` | `true` | `false` leaves out the FAQPage JSON-LD: a page may carry it once, and only for its own questions |
+    | `class` | `string` | - | CSS classes for the section: its background, `scroll-mt-*` |
     | `isAfterContent` | `boolean` | `false` | - |
     | `id` | `string` | - | Specify a unique id for the section |
     | `isDark` | `boolean` | `false` | Adds the `dark` CSS class to the [WidgetWrapper](/docs/feature-widget-wrapper) |
     | `bg` | `string` | - | Set background element |
     | `classes.container` | `string` | - | CSS classes for the root container |
     | `classes.headline.{...}` | `string` | - | CSS classes for the [Headline](/docs/headline) component |
+    | `classes.list` | `string` | - | CSS classes for the grid of questions |
+    | `classes.item` | `string` | - | CSS classes for each question, a [Card4](/docs/feature-card-4) |
+    | `classes.title` | `string` | - | CSS classes for the question title |
+    | `classes.description` | `string` | - | CSS classes for the answer text |
+    | `classes.icon` | `string` | - | CSS classes for the icon |
+    | `items[].classes` | `object` | - | The same for one question (`container`, `title`, `description`, `icon`), over the ones above |
   </div>
 </div>

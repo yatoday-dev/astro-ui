@@ -1,11 +1,14 @@
 import type { WidgetWrapperProps, SvelteWidgetWrapperProps } from '../WidgetWrapper/types';
 import type { HeadlineProps } from '../Headline/types';
 import type { Testimonial, ToAction } from '../../types';
+import type { Card5Props } from '../Card5/types';
 import type { ItemGrid0Props } from '../ItemGrid0/types.ts';
 import type { Snippet } from 'svelte';
 
 export type WidgetTestimonialsProps = {
   items?: Testimonial[];
+  /** The marks around every review, `false` for none. See Card5. */
+  quotes?: Card5Props['quotes'];
   callToAction?: ToAction;
   isAfterContent?: boolean;
   asHeader?: HeadlineProps['as'];
@@ -16,6 +19,7 @@ export type WidgetTestimonialsProps = {
 
 export type SvelteWidgetTestimonialsProps = {
   items?: Testimonial[];
+  quotes?: Card5Props['quotes'];
   callToAction?: ToAction;
   isAfterContent?: boolean;
   title?: string | Snippet;

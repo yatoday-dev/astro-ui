@@ -13,12 +13,14 @@ const {
   items = [],
   callToAction,
   columns = 3,
+  quotes,
   isAfterContent = false,
   position = 'center',
   asHeader = 'h2',
   asSubtitle = 'p',
   id,
   isDark = false,
+  class: className,
   classes = {},
   bg = await Astro.slots.render('bg'),
 } = Astro.props;
@@ -27,6 +29,7 @@ const {
 <WidgetWrapper
   id={id}
   isDark={isDark}
+  class={className}
   containerClass={`max-w-6xl mx-auto ${isAfterContent ? 'pt-0 md:pt-0 lg:pt-0' : ''} ${classes?.container ?? ''}`}
   bg={bg}
 >
@@ -34,16 +37,18 @@ const {
     title={title}
     subtitle={subtitle}
     tagline={tagline}
+    classes={classes?.headline as Record<string, string>}
     position={position}
     as={asHeader}
     asSubtitle={asSubtitle}
   />
 
-  <ItemGrid0 columns={columns}>
+  <ItemGrid0 columns={columns} class={classes?.list as string}>
     {
       items &&
         items.map((item) => (
           <Card5
+            quotes={quotes}
             {...item}
             classes={{
               container: 'p-6 gap-0 shadow-xl dark:shadow-none border-0 bg-card text-card-foreground',

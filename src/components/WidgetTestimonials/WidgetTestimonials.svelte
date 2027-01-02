@@ -14,6 +14,7 @@
     items = [],
     callToAction,
     columns = 3,
+    quotes,
     isAfterContent = false,
     position = 'center',
     id,
@@ -33,11 +34,12 @@
   bind:ref
   {...restProps}
 >
-  <Headline {title} {subtitle} {tagline} {position} />
+  <Headline {title} {subtitle} {tagline} {position} classes={classes?.headline as Record<string, string>} />
 
-  <ItemGrid0 {columns}>
+  <ItemGrid0 {columns} class={classes?.list as string}>
     {#each items as item}
       <Card5
+        {quotes}
         {...item}
         classes={{
           container: 'p-6 gap-0 shadow-xl dark:shadow-none border-0 bg-card text-card-foreground',

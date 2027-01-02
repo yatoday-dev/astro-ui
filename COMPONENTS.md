@@ -518,6 +518,19 @@ FAQ sections - card grid (Faq1), compact accordion (Faq2) or full-width editoria
 />
 ```
 
+All three take the same `classes`, merged over the defaults: `container`, `headline.{container,title,subtitle,tagline}`,
+`list`, `item`, `title`, `description`, `icon`; the accordions also `trigger` and `content`. `icon` sets the icon,
+`class` styles the section, `schema={false}` leaves out the FAQPage JSON-LD on a page that already has one.
+
+```astro
+<WidgetFaq3
+  title="FAQ"
+  icon="tabler:chevron-down"
+  classes={{ trigger: 'py-5', title: 'text-lg md:text-xl font-medium' }}
+  items={[{ title: 'Question 1?', description: 'Answer 1' }]}
+/>
+```
+
 ---
 
 #### WidgetTestimonials
@@ -528,11 +541,14 @@ Testimonials grid section.
   title="What People Say"
   columns={3}
   items={[
-    { testimonial: 'Great product!', name: 'John', job: 'CEO' },
-    { testimonial: 'Highly recommend', name: 'Jane', job: 'Designer' }
+    { description: 'Great product!', author: 'John', authorDescription: 'CEO' },
+    { description: 'Highly recommend', author: 'Jane', authorDescription: 'Designer' }
   ]}
 />
 ```
+
+`quotes` sets the marks around the text (`['“', '”']`, `false` for none), `classes.list` the grid, `classes.items` every
+part of a review (see Card5): `container`, `description`, `divider`, `footer`, `author`, `authorDescription`.
 
 ---
 
@@ -579,6 +595,8 @@ Process/steps sections.
 />
 ```
 
+`columns={2..4}` on WidgetSteps1 puts the steps side by side under the headline, the slot `after-items` goes under them.
+
 ---
 
 #### WidgetCallToAction1
@@ -593,6 +611,8 @@ Call-to-action widget section.
   ]}
 />
 ```
+
+`classes.panel` with a background makes a card of it inside the section; `classes.actions` styles the group of buttons.
 
 ---
 

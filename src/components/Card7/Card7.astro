@@ -22,6 +22,8 @@ const {
   title: titleClass = '',
   description: descriptionClass = '',
   icon: iconClass = '',
+  inner: innerClass = '',
+  content: contentClass = '',
 } = classes;
 ---
 
@@ -31,17 +33,24 @@ const {
     container: cn('flex flex-row p-0', containerClass),
   }}
 >
-  <div class="flex items-center relative">
+  <div class={cn('flex items-center relative', innerClass)}>
     <div
       class={cn(
         'flex flex-col gap-3 justify-between h-full p-4 ',
-        callToAction && 'border-r dark:border-white/10 border-black/10'
+        callToAction && 'border-r dark:border-white/10 border-black/10',
+        contentClass
       )}
     >
       {
         title &&
           (callToAction ? (
-            <a href={callToAction.href} class="flex items-center">
+            <a
+              href={callToAction.href}
+              class="flex items-center"
+              {...(callToAction.target
+                ? { target: callToAction.target, rel: callToAction.rel ?? 'noopener noreferrer' }
+                : {})}
+            >
               <WrapperHeaderTag class={cn('text-lg md:text-xl font-bold', titleClass)}>{title}</WrapperHeaderTag>
               <span class="absolute inset-0" aria-hidden="true" />
             </a>

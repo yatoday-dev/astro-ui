@@ -2,6 +2,7 @@
 import type { WidgetFaq3Props as Props } from './types';
 import WidgetWrapper from '../WidgetWrapper/WidgetWrapper.astro';
 import Headline from '../Headline/Headline.astro';
+import { Icon } from 'astro-icon/components';
 import { cn } from '../../utils';
 
 const {
@@ -9,14 +10,17 @@ const {
   subtitle = await Astro.slots.render('subtitle'),
   tagline = await Astro.slots.render('tagline'),
   items = [],
+  icon,
   isAfterContent = false,
   position = 'left',
   asHeader = 'h2',
   asSubtitle = 'p',
   openFirstItem = false,
   openAllItems = false,
+  schema = true,
   id,
   isDark = false,
+  class: className,
   classes = {},
   bg = await Astro.slots.render('bg'),
 } = Astro.props;
@@ -30,7 +34,7 @@ const {
   icon: iconClass = '',
   content: contentClass = '',
   description: descriptionClass = '',
-} = classes as Record<string, any>;
+} = classes;
 
 /** Large editorial headline; every key stays overridable through `classes.headline`. */
 const headline = {
@@ -66,11 +70,12 @@ const faqSchema =
     : null;
 ---
 
-{faqSchema && <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />}
+{schema && faqSchema && <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />}
 
 <WidgetWrapper
   id={id}
   isDark={isDark}
+  class={className}
   containerClass={`${isAfterContent ? 'pt-0 md:pt-0 lg:pt-0' : ''} ${classes?.container ?? ''}`}
   bg={bg}
 >
@@ -112,10 +117,21 @@ const faqSchema =
                 data-yt-faq3-trigger
               >
                 <span class={cn('text-xl/snug md:text-3xl/snug font-normal', titleClass)}>{item.title}</span>
-                <span class={cn('relative size-4 md:size-5 shrink-0', iconClass)} aria-hidden="true">
-                  <span class="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-current" />
-                  <span class="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-current transition-transform duration-300 motion-reduce:transition-none group-data-[yt-faq3-open=true]:scale-y-0" />
-                </span>
+                {icon ? (
+                  <Icon
+                    name={icon}
+                    class={cn(
+                      'size-5 md:size-6 shrink-0 transition-transform duration-300 motion-reduce:transition-none group-data-[yt-faq3-open=true]:rotate-180',
+                      iconClass
+                    )}
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <span class={cn('relative size-4 md:size-5 shrink-0', iconClass)} aria-hidden="true">
+                    <span class="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-current" />
+                    <span class="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-current transition-transform duration-300 motion-reduce:transition-none group-data-[yt-faq3-open=true]:scale-y-0" />
+                  </span>
+                )}
               </button>
               <div
                 id={contentId}

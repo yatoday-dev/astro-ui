@@ -97,6 +97,58 @@ Set `openFirstItem` to show the first answer on load (`openAllItems` opens every
 />
 ```
 
+## Smaller Type With Own Icon
+
+Every part takes classes, `icon` replaces the plus.
+
+<Demo title="">
+  <WidgetFaq3
+    title="Smaller type"
+    icon="tabler:chevron-down"
+    openFirstItem
+    schema={false}
+    classes={{
+      headline: { title: 'text-3xl md:text-4xl lg:text-5xl font-semibold' },
+      trigger: 'py-5 md:py-6',
+      title: 'text-lg md:text-xl font-medium',
+    }}
+    items={[
+      {
+        title: 'How do I book?',
+        description: 'Write to us and pick a time.',
+      },
+      {
+        title: 'Can I move my visit?',
+        description: 'Yes, up to a day before.',
+      },
+    ]}
+  />
+</Demo>
+
+```astro
+<WidgetFaq3
+  title="Smaller type"
+  icon="tabler:chevron-down"
+  openFirstItem
+  schema={false}
+  classes={{
+    headline: { title: 'text-3xl md:text-4xl lg:text-5xl font-semibold' },
+    trigger: 'py-5 md:py-6',
+    title: 'text-lg md:text-xl font-medium',
+  }}
+  items={[
+    {
+      title: 'How do I book?',
+      description: 'Write to us and pick a time.',
+    },
+    {
+      title: 'Can I move my visit?',
+      description: 'Yes, up to a day before.',
+    },
+  ]}
+/>
+```
+
 ## Props
 
 <div className="overflow-x-auto">
@@ -110,6 +162,9 @@ Set `openFirstItem` to show the first answer on load (`openAllItems` opens every
     | `asHeader` | `h1` \| `h2` \| `h3` \| `h4` \| `h5` \| `h6` | `h2` | HTML heading tag to use for the title |
     | `asSubtitle` | `h1` \| `h2` \| `h3` \| `h4` \| `h5` \| `h6` \| `p` \| `span` \| `div` | `p` | HTML tag to use for the subtitle |
     | `items` | `Array<{title, description}>` | `[]` | FAQ items; `description` is rendered as HTML |
+    | `icon` | `string` | - | An icon in place of the plus, turned over while the answer is open |
+    | `schema` | `boolean` | `true` | `false` leaves out the FAQPage JSON-LD: a page may carry it once, and only for its own questions |
+    | `class` | `string` | - | CSS classes for the section: its background, `scroll-mt-*` |
     | `openFirstItem` | `boolean` | `false` | Whether the first item should be open by default |
     | `openAllItems` | `boolean` | `false` | Whether all items should be open by default |
     | `isAfterContent` | `boolean` | `false` | - |

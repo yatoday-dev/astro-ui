@@ -155,6 +155,50 @@ Set `openFirstItem` to `false` to have all items collapsed initially.
 />
 ```
 
+## Full Width With Own Icon
+
+`classes.list` holds the width of the list, `icon` replaces the chevron.
+
+<Demo title="">
+  <WidgetFaq2
+    title="Full width"
+    position="left"
+    icon="tabler:arrow-down"
+    schema={false}
+    classes={{ list: 'max-w-none', title: 'text-xl', icon: 'size-6 text-primary', description: 'max-w-3xl text-lg' }}
+    items={[
+      {
+        title: 'How do I book?',
+        description: 'Write to us and pick a time.',
+      },
+      {
+        title: 'Can I move my visit?',
+        description: 'Yes, up to a day before.',
+      },
+    ]}
+  />
+</Demo>
+
+```astro
+<WidgetFaq2
+  title="Full width"
+  position="left"
+  icon="tabler:arrow-down"
+  schema={false}
+  classes={{ list: 'max-w-none', title: 'text-xl', icon: 'size-6 text-primary', description: 'max-w-3xl text-lg' }}
+  items={[
+    {
+      title: 'How do I book?',
+      description: 'Write to us and pick a time.',
+    },
+    {
+      title: 'Can I move my visit?',
+      description: 'Yes, up to a day before.',
+    },
+  ]}
+/>
+```
+
 ## Props
 
 <div className="overflow-x-auto">
@@ -167,6 +211,9 @@ Set `openFirstItem` to `false` to have all items collapsed initially.
     | `asHeader` | `h1` \| `h2` \| `h3` \| `h4` \| `h5` \| `h6` | `h2` | HTML heading tag to use for the title |
     | `asSubtitle` | `h1` \| `h2` \| `h3` \| `h4` \| `h5` \| `h6` \| `p` \| `span` \| `div` | `p` | HTML tag to use for the subtitle |
     | `items` | `Array<{title, description}>` | `[]` | Array of FAQ items with title and description |
+    | `icon` | `string` | - | An icon in place of the chevron, turned over while the answer is open |
+    | `schema` | `boolean` | `true` | `false` leaves out the FAQPage JSON-LD: a page may carry it once, and only for its own questions |
+    | `class` | `string` | - | CSS classes for the section: its background, `scroll-mt-*` |
     | `openFirstItem` | `boolean` | `true` | Whether the first item should be open by default |
     | `openAllItems` | `boolean` | `false` | Whether all items should be open by default |
     | `isAfterContent` | `boolean` | `false` | - |

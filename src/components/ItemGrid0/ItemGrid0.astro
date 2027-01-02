@@ -2,11 +2,11 @@
 import type { ItemGrid0Props as Props } from './types';
 import { twMerge } from 'tailwind-merge';
 
-const { class: classNames, columns = 1 } = Astro.props;
+const { class: classNames, columns = 1, as: GridTag = 'div' } = Astro.props;
 ---
 
 <div class="@container">
-  <div
+  <GridTag
     class={twMerge(
       `grid gap-6 ${
         Number(columns) === 4
@@ -21,5 +21,5 @@ const { class: classNames, columns = 1 } = Astro.props;
     )}
   >
     <slot />
-  </div>
+  </GridTag>
 </div>

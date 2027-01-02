@@ -4,6 +4,8 @@ import type { HeadlineProps } from '../Headline/types.ts';
 import type { Snippet } from 'svelte';
 
 export type WidgetSteps1Props = {
+  /** From 2 to 4: the steps stand side by side under the headline. Without it they go down beside the headline. */
+  columns?: number;
   callToAction?: ToAction;
   isReversed?: boolean;
   isAfterContent?: boolean;
@@ -11,9 +13,12 @@ export type WidgetSteps1Props = {
   asHeader?: HeadlineProps['as'];
   asSubtitle?: HeadlineProps['asSubtitle'];
 } & WidgetFeatures0Props &
-  Omit<HeadlineProps, 'as' | 'asSubtitle'>;
+  Omit<HeadlineProps, 'classes' | 'as' | 'asSubtitle'>;
 
 export type SvelteWidgetSteps1Props = {
+  columns?: number;
+  /** Under the steps. */
+  afterItems?: Snippet;
   callToAction?: ToAction | Snippet;
   isReversed?: boolean;
   isAfterContent?: boolean;
@@ -25,4 +30,4 @@ export type SvelteWidgetSteps1Props = {
   asHeader?: HeadlineProps['as'];
   asSubtitle?: HeadlineProps['asSubtitle'];
 } & SvelteWidgetFeatures0Props &
-  Omit<HeadlineProps, 'as' | 'asSubtitle'>;
+  Omit<HeadlineProps, 'classes' | 'as' | 'asSubtitle'>;

@@ -47,6 +47,30 @@ import { WidgetCallToAction1 } from '@yatoday/astro-ui/astro';
 />
 ```
 
+## As A Card
+
+A background on `classes.panel` makes a card inside the section.
+
+<Demo title="">
+  <WidgetCallToAction1
+    title="Cannot come to us?"
+    subtitle="We visit you at home."
+    position="left"
+    classes={{ panel: 'rounded-3xl bg-accent text-accent-foreground p-6 md:p-10', headline: { container: 'mb-0 md:mb-0', subtitle: 'mt-2 text-accent-foreground' } }}
+    actions={[{ text: 'Ask about a visit', href: '#', variant: 'primary' }]}
+  />
+</Demo>
+
+```astro
+<WidgetCallToAction1
+  title="Cannot come to us?"
+  subtitle="We visit you at home."
+  position="left"
+  classes={{ panel: 'rounded-3xl bg-accent text-accent-foreground p-6 md:p-10', headline: { container: 'mb-0 md:mb-0', subtitle: 'mt-2 text-accent-foreground' } }}
+  actions={[{ text: 'Ask about a visit', href: '#', variant: 'primary' }]}
+/>
+```
+
 ## Props
 
 <div className="overflow-x-auto">
@@ -63,7 +87,11 @@ import { WidgetCallToAction1 } from '@yatoday/astro-ui/astro';
     | `id` | `string` | - | Specify a unique id for the section |
     | `isDark` | `boolean` | `false` | Adds the `dark` CSS class to the wrapper |
     | `bg` | `string` | - | Set background element |
+    | `position` | `left` \| `center` \| `right` | `center` | Where the headline stands in its half of the row |
+    | `class` | `string` | - | CSS classes for the section: its background, `scroll-mt-*` |
     | `classes.container` | `string` | - | CSS classes for the root container |
+    | `classes.panel` | `string` | - | CSS classes for what holds the headline and the actions: a background here makes a card of it |
+    | `classes.actions` | `string` | - | CSS classes for the group of actions |
     | `classes.action` | `string` | - | CSS classes for each action |
     | `classes.headline.{...}` | `string` | - | CSS classes for the [Headline](/docs/headline) component |
   </div>

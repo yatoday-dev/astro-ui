@@ -4,6 +4,7 @@ import WidgetWrapper from '../WidgetWrapper/WidgetWrapper.astro';
 import Headline from '../Headline/Headline.astro';
 import ItemGrid0 from '../ItemGrid0/ItemGrid0.astro';
 import Card4 from '../Card4/Card4.astro';
+import { cn } from '../../utils';
 
 const {
   title = await Astro.slots.render('title'),
@@ -16,8 +17,10 @@ const {
   position = 'center',
   asHeader = 'h2',
   asSubtitle = 'p',
+  schema = true,
   id,
   isDark = false,
+  class: className,
   classes = {},
   bg = await Astro.slots.render('bg'),
 } = Astro.props;
@@ -42,11 +45,12 @@ const faqSchema =
     : null;
 ---
 
-{faqSchema && <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />}
+{schema && faqSchema && <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />}
 
 <WidgetWrapper
   id={id}
   isDark={isDark}
+  class={className}
   containerClass={`${isAfterContent ? 'pt-0 md:pt-0 lg:pt-0' : ''} ${classes?.container ?? ''}`}
   bg={bg}
 >
@@ -54,13 +58,13 @@ const faqSchema =
     title={title}
     subtitle={subtitle}
     tagline={tagline}
-    classes={classes?.headline as Record<string, string>}
+    classes={classes?.headline}
     position={position}
     as={asHeader}
     asSubtitle={asSubtitle}
   />
 
-  <ItemGrid0 columns={columns}>
+  <ItemGrid0 columns={columns} class={classes?.list}>
     {
       items &&
         items.map((item) => (
@@ -68,9 +72,11 @@ const faqSchema =
             {...item}
             icon={item.icon ?? icon}
             classes={{
-              container: 'p-0 gap-0 border-0 bg-transparent',
-              title: 'text-lg/5 font-semibold',
-              icon: 'text-primary size-6',
+              container: cn('p-0 gap-0 border-0 bg-transparent', classes?.item, item.classes?.container),
+              title: cn('text-lg/5 font-semibold', classes?.title, item.classes?.title),
+              description: cn(classes?.description, item.classes?.description),
+              icon: cn('text-primary size-6', classes?.icon, item.classes?.icon),
+              action: item.classes?.action ?? '',
             }}
           />
         ))

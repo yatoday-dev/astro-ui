@@ -11,6 +11,7 @@
     tagline,
     actions,
     isAfterContent = false,
+    position = 'center',
     id,
     isDark = false,
     classes = {},
@@ -28,12 +29,13 @@
   bind:ref
   {...restProps}
 >
-  <div class="flex flex-col gap-6 @3xl:flex-row @3xl:items-center @3xl:gap-12">
+  <div class={cn('flex flex-col gap-6 @3xl:flex-row @3xl:items-center @3xl:gap-12', classes?.panel)}>
     <div class="min-w-0 @3xl:flex-1">
       <Headline
         {title}
         {subtitle}
         {tagline}
+        {position}
         classes={{
           container: 'mb-0 md:mb-0 text-left',
           title: 'text-2xl md:text-4xl font-bold tracking-tighter mb-4 font-heading',
@@ -43,7 +45,12 @@
       />
     </div>
     {#if actions}
-      <div class="flex flex-col gap-4 @sm:flex-row @sm:flex-wrap @3xl:shrink-0 @3xl:flex-col @3xl:flex-nowrap">
+      <div
+        class={cn(
+          'flex flex-col gap-4 @sm:flex-row @sm:flex-wrap @3xl:shrink-0 @3xl:flex-col @3xl:flex-nowrap',
+          classes?.actions
+        )}
+      >
         {#if Array.isArray(actions)}
           {#each actions as action}
             <div class="flex w-auto">

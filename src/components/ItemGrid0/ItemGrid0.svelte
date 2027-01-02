@@ -5,6 +5,7 @@
   let {
     class: className,
     columns = 1,
+    as = 'div',
     ref = $bindable(null),
     children,
     ...restProps
@@ -24,7 +25,7 @@
 </script>
 
 <div class="@container" bind:this={ref} {...restProps}>
-  <div class={cn('grid gap-6', gridClass(), className)}>
+  <svelte:element this={as} class={cn('grid gap-6', gridClass(), className)}>
     {@render children?.()}
-  </div>
+  </svelte:element>
 </div>

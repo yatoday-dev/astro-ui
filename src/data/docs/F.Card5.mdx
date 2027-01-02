@@ -125,11 +125,16 @@ import { Card5, ItemGrid0 } from '@yatoday/astro-ui/astro';
     | `icon` | `string` | - | - |
     | `image` | `string` \| [Image](/docs/types#image) | - | Image for the card |
     | `callToAction` | `ToAction` | - | Action button or link. See the [ToAction](/docs/types#action-buttons) for details.  |
+    | `quotes` | `[string, string] \| false` | `['« ', ' »']` | The marks around the description, `false` for none |
     | `as` | `string` | `article` | HTML tag name for the wrapper |
     | `asHeader` | `string` | `h3` | HTML tag name for the title |
     | `classes.container` | `string` | `p-6 gap-0` | Additional CSS classes to apply to the card wrapper |
     | `classes.title` | `string` | - | Additional CSS classes to apply to the title |
     | `classes.description` | `string` | `text-muted-foreground` | Additional CSS classes to apply to the description |
     | `classes.icon` | `string` | - | Additional CSS classes to apply to the icon |
+    | `classes.divider` | `string` | - | Additional CSS classes to apply to the line above the footer |
+    | `classes.footer` | `string` | - | Additional CSS classes to apply to the footer: the author and the action |
+    | `classes.author` | `string` | - | Additional CSS classes to apply to the author |
+    | `classes.authorDescription` | `string` | - | Additional CSS classes to apply to the author description |
   </div>
 </div>

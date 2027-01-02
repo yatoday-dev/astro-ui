@@ -39,14 +39,16 @@
     {position}
   />
 
-  <ItemGrid0 {columns}>
+  <ItemGrid0 {columns} class={classes?.list}>
     {#each items as item}
       <Card4
         {...item}
         classes={{
-          container: 'p-0 gap-0 border-0 bg-transparent',
-          title: 'text-lg/5 font-semibold',
-          icon: 'text-primary size-6',
+          container: cn('p-0 gap-0 border-0 bg-transparent', classes?.item, item.classes?.container),
+          title: cn('text-lg/5 font-semibold', classes?.title, item.classes?.title),
+          description: cn(classes?.description, item.classes?.description),
+          icon: cn('text-primary size-6', classes?.icon, item.classes?.icon),
+          action: item.classes?.action ?? '',
         }}
       />
     {/each}

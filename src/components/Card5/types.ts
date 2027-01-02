@@ -14,6 +14,8 @@ export type Card5Props = {
   icon?: string;
   image?: string | Image;
   callToAction?: ToAction;
+  /** The marks around the description, `false` for none. */
+  quotes?: [string, string] | false;
 } & Card0Props;
 
 export type SvelteCard5Props = WithElementRef<HTMLAttributes<HTMLElement>> &
