@@ -523,6 +523,8 @@ All three take the same `classes`, merged over the defaults: `container`, `headl
 `list`, `item`, `title`, `description`, `icon`; the accordions also `trigger` and `content`. `icon` sets the icon,
 `class` styles the section, `schema={false}` leaves out the FAQPage JSON-LD on a page that already has one.
 
+An item of WidgetFaq3 is a native `<details>` with the question as a heading: `asQuestion` sets its tag (`h3`).
+
 ```astro
 <WidgetFaq3
   title="FAQ"

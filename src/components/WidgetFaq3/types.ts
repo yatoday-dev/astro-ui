@@ -13,6 +13,8 @@ export type WidgetFaq3Props = {
   isAfterContent?: boolean;
   asHeader?: HeadlineProps['as'];
   asSubtitle?: HeadlineProps['asSubtitle'];
+  /** The tag of a question, one level below `asHeader`. */
+  asQuestion?: HeadlineProps['as'];
   openFirstItem?: boolean;
   openAllItems?: boolean;
 } & Omit<WidgetWrapperProps, 'classes'> &

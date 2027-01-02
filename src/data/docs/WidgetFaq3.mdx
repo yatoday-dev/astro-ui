@@ -13,6 +13,8 @@ import WidgetFaq3 from '~/components/WidgetFaq3/WidgetFaq3.astro';
 
 A full-width editorial FAQ accordion: a large left-aligned headline, large question rows separated by thin dividers, and a plus/minus toggle. The divider under an open item darkens to mark it as active. All items are collapsed by default.
 
+Every item is a native `<details>` with the question as a heading in its `<summary>`: it works without JavaScript, the browser's own search on the page opens the answer it finds, and a search engine or an AI assistant reads the question and the answer as text.
+
 The title is rendered as HTML, so part of it can be styled inline — e.g. an italic accent with `<em class="font-serif">`.
 
 <Demo title="">
@@ -161,6 +163,7 @@ Every part takes classes, `icon` replaces the plus.
     | `position` | `left` \| `center` \| `right` | `left` | Headline alignment |
     | `asHeader` | `h1` \| `h2` \| `h3` \| `h4` \| `h5` \| `h6` | `h2` | HTML heading tag to use for the title |
     | `asSubtitle` | `h1` \| `h2` \| `h3` \| `h4` \| `h5` \| `h6` \| `p` \| `span` \| `div` | `p` | HTML tag to use for the subtitle |
+    | `asQuestion` | `h1` \| `h2` \| `h3` \| `h4` \| `h5` \| `h6` | `h3` | HTML heading tag to use for a question, one level below `asHeader` |
     | `items` | `Array<{title, description}>` | `[]` | FAQ items; `description` is rendered as HTML |
     | `icon` | `string` | - | An icon in place of the plus, turned over while the answer is open |
     | `schema` | `boolean` | `true` | `false` leaves out the FAQPage JSON-LD: a page may carry it once, and only for its own questions |
@@ -175,7 +178,7 @@ Every part takes classes, `icon` replaces the plus.
     | `classes.headline.{...}` | `string` | - | CSS classes for the [Headline](/docs/headline) component, merged over the large defaults |
     | `classes.list` | `string` | - | CSS classes for the list wrapper (top divider) |
     | `classes.item` | `string` | - | CSS classes for each FAQ item (bottom divider) |
-    | `classes.trigger` | `string` | - | CSS classes for the clickable trigger button |
+    | `classes.trigger` | `string` | - | CSS classes for the clickable row of a question, the `<summary>` |
     | `classes.title` | `string` | - | CSS classes for the question title |
     | `classes.icon` | `string` | - | CSS classes for the plus/minus icon |
     | `classes.content` | `string` | - | CSS classes for the collapsible panel |
